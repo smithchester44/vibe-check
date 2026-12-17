@@ -17,7 +17,7 @@ const { execFileSync } = require('child_process');
 
 const CODE = /\.(js|mjs|cjs|jsx|ts|tsx|vue|svelte|astro|py|rb|go|java|kt|kts|rs|php|cs|swift|scala|dart|ex|exs|sh|gs)$/i;
 const OTHER = /(\.(ya?ml|toml|json|md|mdx|env(\.\w+)?|ini|cfg|properties|tf)$)|(^|\/)\.env(\.[\w.-]+)?$|(^|\/)Dockerfile$/i;
-const SKIP_DIR = /(^|\/)(node_modules|\.git|dist|build|out|coverage|\.next|\.nuxt|\.svelte-kit|vendor|\.venv|venv|__pycache__|target|\.turbo|\.cache|\.vibe-check|vibe-check)(\/|$)/;
+const SKIP_DIR = /(^|\/)(node_modules|\.git|dist|build|out|coverage|\.next|\.nuxt|\.svelte-kit|vendor|\.venv|venv|__pycache__|target|\.turbo|\.cache|\.vibe-check|vibe-check|\.claude|\.cursor|\.worktrees|\.codex)(\/|$)/;
 const TEST_FILE = /(^|\/)(tests?|__tests__|spec|e2e|cypress|playwright)(\/|$)|[._-](test|spec)\.[a-z]+$|_test\.(go|py)$|^test_.*\.py$/i;
 const DOC_FILE = /\.(md|mdx)$/i;
 

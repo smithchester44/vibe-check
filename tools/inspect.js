@@ -35,6 +35,9 @@ const ROUTE = [
 const route = id => { const r = ROUTE.find(x => x[0].test(id)) || [null, 'diff-review', 'docs/', '']; return { skill: r[1], doc: r[2], note: r[3] }; };
 
 // Component kits by package (a name ending in / is a scope prefix). docs/ui/kits.md says which to choose.
+// Agent workspaces: copies of the repo some coding agents keep inside it (worktrees), never scanned.
+const AGENT_DIRS = /(^|\/)(\.claude|\.cursor|\.worktrees|\.codex)\//;
+
 const KITS = [
   ['@base-ui/react', 'Base UI'], ['@base-ui-components/react', 'Base UI (pre-1.0 package name)'], ['radix-ui', 'Radix'], ['@radix-ui/', 'Radix'],
   ['react-aria-components', 'React Aria'], ['@ark-ui/', 'Ark UI'], ['reka-ui', 'Reka UI'], ['radix-vue', 'Radix Vue (now Reka UI)'], ['bits-ui', 'Bits UI'],
@@ -46,7 +49,7 @@ const KITS = [
 const HANDROLLED = /^CMP-(1[6-9]|2[0-2])$/;
 
 /** The UI stack, the kits present (package.json, shadcn's components.json, a kit loaded from a CDN) and the kit docs/ui/kits.md recommends. */
-function kitSurvey(root, deps, uiFiles, hasUi) {
+function kitSurvey(root, deps, uiFiles, hasUi, componentsJson) {
   const d = n => !!deps[n];
   const stack = d('next') ? 'Next.js' : d('react') || d('react-dom') || d('preact') ? 'React' : d('nuxt') ? 'Nuxt' : d('vue') ? 'Vue'
     : d('@sveltejs/kit') || d('svelte') ? 'Svelte' : d('solid-js') ? 'Solid' : d('@angular/core') ? 'Angular' : d('@builder.io/qwik') ? 'Qwik'
@@ -60,7 +63,7 @@ function kitSurvey(root, deps, uiFiles, hasUi) {
     if (/@shoelace-style\/shoelace|<sl-[a-z]/.test(t) && !kits.some(k => /^Shoelace/.test(k))) kits.push('Shoelace (sunset: move to Web Awesome)');
   }
   let shadcn = null;
-  for (const f of ['components.json', 'apps/web/components.json']) {
+  for (const f of ['components.json', 'apps/web/components.json'].concat(componentsJson || [])) {
     const p = path.join(root, f); if (!fs.existsSync(p)) continue;
     let style = ''; try { style = String(JSON.parse(fs.readFileSync(p, 'utf8')).style || ''); } catch (e) { style = '?'; } // an unreadable components.json still says shadcn is there
     shadcn = { file: f, style, flavour: kits.includes('Base UI') ? 'Base UI' : kits.includes('Radix') ? 'Radix' : '' };
@@ -88,12 +91,17 @@ function sh(cmd, args, cwd) { try { return execFileSync(cmd, args, { cwd, encodi
 /** What the target is: languages, frameworks, commands, tests, CI, UI, size and history; and the mode that fits. */
 function survey(root) {
   const s = { root, git: !!sh('git', ['rev-parse', '--is-inside-work-tree'], root), branch: sh('git', ['branch', '--show-current'], root), commits: +(sh('git', ['rev-list', '--count', 'HEAD'], root) || 0), dirty: !!sh('git', ['status', '--porcelain'], root) };
-  const files = (sh('git', ['ls-files', '-co', '--exclude-standard'], root) || '').split('\n').filter(Boolean);
+  // Agent workspaces (.claude/worktrees and the like) are copies of the repo, never part of it.
+  const files = (sh('git', ['ls-files', '-co', '--exclude-standard'], root) || '').split('\n').filter(f => f && !AGENT_DIRS.test(f));
   s.files = files.length;
   const ext = {}; files.forEach(f => { const m = f.match(/\.(\w+)$/); if (m) ext[m[1].toLowerCase()] = (ext[m[1].toLowerCase()] || 0) + 1; });
   s.extensions = Object.fromEntries(Object.entries(ext).sort((a, b) => b[1] - a[1]).slice(0, 12));
   let pkg = null; try { pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')); } catch (e) { /* not node */ }
-  const deps = pkg ? Object.assign({}, pkg.dependencies, pkg.devDependencies) : {};
+  // The app may live in a subfolder (web/, apps/*, packages/*, frontend/): every package.json up to three levels down counts.
+  const deps = {};
+  [pkg].concat(files.filter(f => /(^|\/)package\.json$/.test(f) && f !== 'package.json' && f.split('/').length <= 4 && !/node_modules/.test(f)).map(f => { try { return JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')); } catch (e) { return null; } }))
+    .filter(Boolean).forEach(p => Object.assign(deps, p.dependencies, p.devDependencies));
+  s.componentsJson = files.filter(f => /(^|\/)components\.json$/.test(f) && f.split('/').length <= 4);
   const has = n => fs.existsSync(path.join(root, n));
   s.packageManager = has('pnpm-lock.yaml') ? 'pnpm' : has('yarn.lock') ? 'yarn' : has('bun.lockb') || has('bun.lock') ? 'bun' : has('package-lock.json') ? 'npm' : pkg ? 'npm (no lockfile)' : '';
   s.frameworks = ['next', 'react', 'vue', 'nuxt', 'svelte', '@sveltejs/kit', 'astro', 'solid-js', 'angular', '@angular/core', 'remix', '@remix-run/react', 'vite', 'express', 'fastify', 'hono', 'tailwindcss', '@shadcn/ui', '@radix-ui/react-dialog', '@base-ui-components/react', 'framer-motion', 'motion', 'expo', 'react-native', 'electron', 'prisma', 'drizzle-orm', '@supabase/supabase-js', 'firebase']
@@ -119,7 +127,7 @@ function survey(root) {
 /** Every file the scanners read, skipping dependencies, build output and the report folder. */
 function uiFiles(target) {
   const files = [];
-  (function walk(d) { for (const n of fs.readdirSync(d)) { if (/^(node_modules|\.git|dist|build|out|coverage|vendor|\.next|\.nuxt|\.svelte-kit|vibe-check)$/.test(n)) continue; const f = path.join(d, n); let st; try { st = fs.statSync(f); } catch (e) { continue; } if (st.isDirectory()) walk(f); else if (/\.(html?|css|scss|less|js|mjs|cjs|jsx|ts|tsx|vue|svelte|astro)$/i.test(n) && !/\.min\.(js|css)$/.test(n)) files.push(f); } })(target);
+  (function walk(d) { for (const n of fs.readdirSync(d)) { if (/^(node_modules|\.git|dist|build|out|coverage|vendor|\.next|\.nuxt|\.svelte-kit|vibe-check|\.claude|\.cursor|\.worktrees)$/.test(n)) continue; const f = path.join(d, n); let st; try { st = fs.statSync(f); } catch (e) { continue; } if (st.isDirectory()) walk(f); else if (/\.(html?|css|scss|less|js|mjs|cjs|jsx|ts|tsx|vue|svelte|astro)$/i.test(n) && !/\.min\.(js|css)$/.test(n)) files.push(f); } })(target);
   return files;
 }
 
@@ -138,7 +146,7 @@ function main() {
   const s = survey(target);
   if (args.includes('--survey')) {
     s.ui = s.ui || uiFiles(target).some(f => /\.(html?|jsx|tsx|vue|svelte|astro)$/i.test(f));
-    const k = kitSurvey(target, s.deps, uiFiles(target), s.ui);
+    const k = kitSurvey(target, s.deps, uiFiles(target), s.ui, s.componentsJson);
     delete s.deps;
     console.log(JSON.stringify(Object.assign(s, { kit: k }), null, 2));
     return;
@@ -154,7 +162,7 @@ function main() {
   process.chdir(here);
   const page = urls.length ? renderAudit(urls, outDir, target) : null;
   s.ui = s.ui || files.some(f => /\.(html?|jsx|tsx|vue|svelte|astro)$/i.test(f));
-  const kit = kitSurvey(target, s.deps, files, s.ui); delete s.deps; s.kit = kit;
+  const kit = kitSurvey(target, s.deps, files, s.ui, s.componentsJson); delete s.deps; s.kit = kit;
 
   const all = [];
   ui.forEach(f => all.push(Object.assign({ source: 'slop-scan' }, f, route(f.id))));

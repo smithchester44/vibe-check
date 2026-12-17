@@ -21,7 +21,7 @@ const fs = require('fs');
 const path = require('path');
 
 const EXT = /\.(html?|css|scss|less|js|mjs|cjs|jsx|ts|tsx|vue|svelte|astro)$/i;
-const SKIP_DIR = /^(node_modules|\.git|dist|build|out|coverage|\.next|\.nuxt|\.svelte-kit|vendor|\.turbo|\.cache|\.vibe-check|vibe-check)$/;
+const SKIP_DIR = /^(node_modules|\.git|dist|build|out|coverage|\.next|\.nuxt|\.svelte-kit|vendor|\.turbo|\.cache|\.vibe-check|vibe-check|\.claude|\.cursor|\.worktrees|\.codex)$/;
 // Not the project's interface: text rules (emoji, symbols, copy) skip scripts, tests, tools and docs; every rule skips vendored libraries.
 const NOT_UI = /(^|\/)(scripts?|tests?|__tests__|spec|e2e|cypress|playwright|bin|cli|tools|migrations?|fixtures?)\/|[._-](test|spec|stories)\.\w+$|\.(mjs|cjs)$/i;
 const VENDOR_NAME = /(^|\/)(vendors?|third[_-]party|bower_components)\/|(jquery|swiper|bootstrap|lodash|moment|chart|d3|three|gsap|slick|owl\.carousel|select2|popper|tailwind)([.-][\w.-]*)?\.(js|css)$|[.-]bundle\.(js|css)$/i;
