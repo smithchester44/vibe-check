@@ -57,7 +57,7 @@ reasons behind each rule are in `.vibe-check/docs/eng/principles.md`.
   switch; if the kit lacks a piece, say so and follow its contract.
 - Interactive primitives (menus, dialogs, tooltips, tabs, fields) follow
   `.vibe-check/docs/ui/contracts.md`.
-- Before calling a screen done: `node scripts/slop-scan.js --strict` passes, screenshots at 1440,
+- Before calling a screen done: `node scripts/slop-scan.cjs --strict` passes, screenshots at 1440,
   1024 and 390 in each theme look right, and the `ui-review` skill (fresh context) says ship.
   Gates: `.vibe-check/docs/ui/gates.md`. Waivers go in `.slopscan.json` (`allow` + `why`) and
   `DESIGN.md`, each with a reason; never a waiver of a floor gate.
@@ -96,7 +96,7 @@ Workflow: `grill`, `plan-change`, `tdd`, `diagnose`, `diff-review`, `blast-radiu
 - Commands:
   - install:
   - dev / run locally:
-  - check (lint + types + tests + `node scripts/slop-scan.js --strict` + `node scripts/code-scan.js --strict`):
+  - check (lint + types + tests + `node scripts/slop-scan.cjs --strict` + `node scripts/code-scan.cjs --strict`):
   - single test:
   - deploy (who may run it):
 - Layout (top-level folders and what lives in each):

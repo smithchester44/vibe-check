@@ -116,7 +116,7 @@ function survey(root) {
   s.tests = files.filter(f => /(^|\/)(tests?|__tests__|spec|e2e)\/|[._-](test|spec)\.\w+$|_test\.(go|py)$/.test(f)).length;
   s.ci = files.filter(f => /^\.github\/workflows\/|\.gitlab-ci\.yml$|^\.circleci\//.test(f)).length;
   s.agentRules = ['AGENTS.md', 'CLAUDE.md', '.cursorrules', '.cursor/rules', '.windsurfrules', '.github/copilot-instructions.md'].filter(has);
-  s.vibeCheckInstalled = has('.slopscan.json') || has('scripts/slop-scan.js');
+  s.vibeCheckInstalled = has('.slopscan.json') || has('scripts/slop-scan.js') || has('scripts/slop-scan.cjs');
   const code = Object.entries(ext).filter(([e]) => /^(js|jsx|ts|tsx|vue|svelte|astro|py|rb|go|rs|java|kt|php|cs|swift|html|css)$/.test(e)).reduce((n, [, c]) => n + c, 0);
   s.codeFiles = code;
   s.mode = code === 0 || s.commits < 2 ? 'REGULATIONS' : 'RENOVATION'; // a finished app of any size is a renovation; only a near-empty one is regulations

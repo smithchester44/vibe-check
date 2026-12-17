@@ -122,7 +122,8 @@ after counts and before/after screenshots. Get a fresh-context `ui-review` for e
   entries, each with its reason under `why`. If findings remain that the user chose not to fix,
   record them with `--write-baseline vibe-check/slop-baseline.json` (and
   `vibe-check/code-baseline.json`) so only new ones fail.
-- Add `node scripts/slop-scan.js --strict` and `node scripts/code-scan.js --strict` (with
+- Vendor them with the `.cjs` extension (they are CommonJS; a project with `"type": "module"` would load `.js` as ESM and fail).
+- Add `node scripts/slop-scan.cjs --strict` and `node scripts/code-scan.cjs --strict` (with
   `--baseline` when one exists) to the project's check command, and
   `$KIT/templates/ci-vibe-check.yml` to `.github/workflows/vibe-check.yml` if it uses GitHub.
 - Optional, ask first: the destructive-command guard (`$KIT/hooks/`, see `docs/eng/guardrails.md`).

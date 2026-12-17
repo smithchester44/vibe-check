@@ -37,6 +37,23 @@ One kit per app. Pick by the stack the app runs on (or, after the foundation dec
 
 **Why one kit.** Two kits means two focus managers, two layering systems and two sets of state attributes. Overlays from different systems stack in the wrong order and Escape closes the wrong layer.
 
+## Installing shadcn/ui on Base UI without surprises
+
+Found by running it unattended on real apps (December 2026). Do these in order and the CLI never stops to ask:
+
+1. **Tailwind 4 first.** shadcn's current components are written for Tailwind v4; on v3 the build breaks. Upgrade with `npx @tailwindcss/upgrade` (or install `tailwindcss @tailwindcss/vite` and replace the v3 config with `@import "tailwindcss";` in the main CSS), and check the app still builds before going on.
+2. **The `@/` path alias.** Add `"paths": { "@/*": ["./src/*"] }` to `tsconfig.json` (or `jsconfig.json` in a JavaScript project) and `resolve.alias` `'@'` to `src` in the Vite config. The CLI writes its imports through it.
+3. **Init without prompts:** `npx shadcn@latest init -b base -t vite -p <preset> -y` (`-t next` for Next.js). `-y` alone still asks for a preset; the presets are visual styles (as of December 2026: nova, vega, maia, lyra, mira, luma, sera, rhea; mira is compact and dense, suits data apps; maia is soft and rounded). Set `"iconLibrary": "lucide"` in `components.json` before adding components if the app uses Lucide.
+4. **Add without prompts:** `npx shadcn@latest add -y -o <components...>`. Without `-o` the CLI stops to ask about overwriting a file it already wrote (often `button.tsx`); with it, re-apply step 5 to the files it rewrote.
+5. **Clean what it generates** (the copied components are yours to own, and some carry tells vibe-check flags):
+   - `transition-all` in button, badge, tabs, toggle, switch: replace with the named properties (`transition-[color,background-color,border-color,box-shadow,opacity,transform]`), MOT-2;
+   - `backdrop-blur-*` on the dialog and sheet overlays: remove, COL-9;
+   - `sonner.tsx` imports `next-themes`: outside Next.js, read the app's own theme instead (or drop the file and its dependency);
+   - check every component imports `cn` from the project's `@/lib/utils`; a CLI run that resolves the alias wrongly can write `from "cn"`, and npm then installs an unrelated package of that name;
+   - `chart.tsx` injects its colour config with `dangerouslySetInnerHTML` (code-scan ENG-X2): static, never data; mark that line `vibe-ok: ENG-X2 ...` with the reason.
+6. **Token names:** shadcn's theme uses `--background`, `--foreground`, `--primary`, `--muted`, `--accent`, `--border`, `--ring`, `--radius` and friends. When the kit comes in, those names win: map the app's own tokens (and DESIGN.md's) onto them, and rename any app token of the same name that means something else (an app `--accent` that is a brand orange becomes `--brand`).
+7. If the page shares a document with an older stylesheet that is not in a cascade layer (a partial migration), import Tailwind with `important` or put the old CSS in a layer; layered utilities lose to unlayered CSS.
+
 ## Do not adopt
 
 | Kit | Why |

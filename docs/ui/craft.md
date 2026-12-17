@@ -5,7 +5,7 @@ Positive rules for a designed interface. Numbers are starting points; a project'
 ## Tokens first
 
 - Every colour, font family, radius, shadow, duration, easing and spacing value comes from a token declared once (`:root` and one block per theme). No literals in components. This is what makes every other rule enforceable.
-- Token names describe roles, not values: `--surface`, `--surface-raised`, `--ink`, `--ink-2`, `--muted`, `--rule`, `--accent`, `--accent-ink`, `--focus`, `--ok`, `--warn`, `--error`; never `--blue-500` in a component.
+- Token names describe roles, not values: `--surface`, `--surface-raised`, `--ink`, `--ink-2`, `--muted`, `--rule`, `--accent`, `--accent-ink`, `--focus`, `--ok`, `--warn`, `--error`; never `--blue-500` in a component. When a component kit is adopted, its token names win (shadcn: `--background`, `--foreground`, `--primary`, `--muted`, `--accent`, `--border`, `--ring`, `--radius`): map these roles onto them and rename any of yours that collide with a different meaning (`docs/ui/kits.md`, step 6 of the shadcn install).
 - Pair each surface with its text colour (`--surface` / `--surface-ink`, `--accent` / `--accent-ink`) so no rule paints a background without choosing its foreground.
 - A CSS framework's utilities map onto the tokens; the framework's raw palette is not available to markup.
 - Build ramps in OKLCH (or another perceptual space) so steps look even; 9 to 10 steps per hue.

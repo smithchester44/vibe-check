@@ -22,7 +22,7 @@ Swap the app's hand-made interactive pieces for one standard kit, keeping every 
 
    | Decision | Commands |
    |---|---|
-   | React or Next.js, shadcn on Base UI | `npx shadcn@latest init` (Base UI is the default), then `npx shadcn@latest add <components>` as each type is swapped |
+   | React or Next.js, shadcn on Base UI | follow `docs/ui/kits.md`, "Installing shadcn/ui on Base UI without surprises" (Tailwind 4 and the `@/` alias first; `init -b base -t vite -p <preset> -y`; `add -y -o <components>`; then clean what it generates) |
    | React, keep shadcn on Radix | nothing to install; `npx shadcn@latest add <component>` stays on Radix; move a component to Base UI only when you touch it |
    | React Aria | `npm i react-aria-components` |
    | Vue, shadcn-vue on Reka UI | `npx shadcn-vue@latest init`, then `npx shadcn-vue@latest add <components>` |

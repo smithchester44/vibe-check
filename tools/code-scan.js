@@ -80,7 +80,9 @@ function listFiles(p) {
 }
 
 function stripComments(src) {
-  try { return require('./slop-scan.js').stripComments(src); } catch (e) { return src; }
+  // Vendored as .cjs or .js next to this file (a "type": "module" project needs .cjs).
+  for (const f of ['./slop-scan.cjs', './slop-scan.js']) { try { return require(f).stripComments(src); } catch (e) { /* try the other name */ } }
+  return src;
 }
 function lineOf(src, idx) { let n = 1; for (let i = 0; i < idx && i < src.length; i++) if (src.charCodeAt(i) === 10) n++; return n; }
 

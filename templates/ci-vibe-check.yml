@@ -1,6 +1,6 @@
 # vibe-check gate: fails the build on interface tells and code anti-patterns.
-# Copy to .github/workflows/vibe-check.yml. Needs scripts/slop-scan.js and
-# scripts/code-scan.js (vendored by vibe-check). Both read .slopscan.json /
+# Copy to .github/workflows/vibe-check.yml. Needs scripts/slop-scan.cjs and
+# scripts/code-scan.cjs (vendored by vibe-check). Both read .slopscan.json /
 # .codescan.json when present. A baseline file, if vibe-check left one, means
 # only findings added since then fail the build.
 name: vibe-check
@@ -23,14 +23,14 @@ jobs:
       - name: Interface tells (slop-scan)
         run: |
           if [ -f vibe-check/slop-baseline.json ]; then
-            node scripts/slop-scan.js --strict --baseline vibe-check/slop-baseline.json
+            node scripts/slop-scan.cjs --strict --baseline vibe-check/slop-baseline.json
           else
-            node scripts/slop-scan.js --strict
+            node scripts/slop-scan.cjs --strict
           fi
       - name: Code anti-patterns (code-scan)
         run: |
           if [ -f vibe-check/code-baseline.json ]; then
-            node scripts/code-scan.js --strict --baseline vibe-check/code-baseline.json
+            node scripts/code-scan.cjs --strict --baseline vibe-check/code-baseline.json
           else
-            node scripts/code-scan.js --strict
+            node scripts/code-scan.cjs --strict
           fi

@@ -5,6 +5,9 @@
  * Two ways to run it:
  *  1. With Playwright (in the target project, or `npx -y playwright install chromium` once):
  *       node tools/render-audit.js <url> [--widths 1440,1024,390] [--out vibe-check/screens] [--theme dark] [--wait 800] [--json]
+ *         [--storage key=value ...] (localStorage set before the page loads: a signed-in test user, a dismissed tour)
+ *         [--before state.js] (run in the page after it loads, before measuring: open a dialog, fill a form, pick a tab;
+ *          the file's code may return a promise)
  *     Screenshots each width into --out and prints findings; exit 1 on any P0.
  *     Several pages: pass several URLs. A page behind a login: start the app with a test user, or use way 2.
  *  2. Without Node: open the page, paste `auditPage` (printed by `node tools/render-audit.js --snippet`) into the console, read the table.
@@ -117,6 +120,9 @@ async function main() {
   const args = process.argv.slice(2);
   if (args.includes('--snippet')) { console.log('const auditPage = ' + auditPage.toString() + ';\nconsole.table(auditPage().findings);'); return; }
   const opt = (k, d) => { const i = args.indexOf(k); return i > -1 ? args[i + 1] : d; };
+  const opts = k => args.map((a, i) => (a === k ? args[i + 1] : null)).filter(Boolean);
+  const storage = opts('--storage').map(kv => { const i = kv.indexOf('='); return [kv.slice(0, i), kv.slice(i + 1)]; });
+  const beforeFile = opt('--before', ''), before = beforeFile ? require('fs').readFileSync(beforeFile, 'utf8') : '';
   const urls = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--') && !['--json'].includes(args[i - 1])));
   if (!urls.length) { console.error('Usage: node tools/render-audit.js <url> [more urls] [--widths 1440,1024,390] [--out vibe-check/screens] [--theme dark] [--json] | --snippet'); process.exit(2); }
   const widths = String(opt('--widths', '1440,1024,390')).split(',').map(Number), outDir = opt('--out', 'vibe-check/screens'), wait = +opt('--wait', 800), theme = opt('--theme', '');
@@ -135,8 +141,10 @@ async function main() {
   for (const url of urls) for (const w of widths) {
     const page = await browser.newPage({ viewport: { width: w, height: 900 }, colorScheme: theme === 'dark' ? 'dark' : 'light' });
     const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    if (storage.length) await page.addInitScript(kv => { try { kv.forEach(([k, v]) => localStorage.setItem(k, v)); } catch (e) { /* no storage on this origin */ } }, storage);
     try { await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 }); } catch (e) { await page.goto(url, { waitUntil: 'load', timeout: 30000 }); }
     await page.waitForTimeout(wait);
+    if (before) { await page.evaluate(code => Promise.resolve((0, eval)(code)), before); await page.waitForTimeout(400); } // vibe-ok: ENG-X2 the operator's own setup script, never page data
     const slug = url.replace(/^https?:\/\//, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'page';
     const file = path.join(outDir, (theme ? theme + '-' : '') + w + '-' + slug + '.png');
     await page.screenshot({ path: file, fullPage: true });
