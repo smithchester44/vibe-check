@@ -1,0 +1,13 @@
+{
+  "name": "vibe-check",
+  "owner": {
+    "name": "Chester Smith"
+  },
+  "plugins": [
+    {
+      "name": "vibe-check",
+      "source": "./",
+      "description": "Inspect a vibe-coded app, fix what fails with the bundled skills, and install the rules so it stays fixed."
+    }
+  ]
+}

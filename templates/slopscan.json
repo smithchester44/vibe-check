@@ -1,0 +1,20 @@
+{
+  "$comment": "vibe-check slop-scan config: copy to .slopscan.json at the repo root (code-scan reads the same shape from .codescan.json). ignore: paths never scanned. off: rules switched off for the whole repo. severity: a rule's severity changed. allow: rule id to the paths where it is accepted. why: the reason for every off, severity and allow entry, about this product; an entry with no reason is not a waiver. Prefer allow (narrow) over off (global). One line can be skipped inline with a comment containing slop-ok: RULE-ID.",
+  "ignore": [
+    "node_modules/**",
+    "dist/**",
+    "build/**",
+    "out/**",
+    ".next/**",
+    "coverage/**",
+    "vendor/**",
+    ".vibe-check/**",
+    "vibe-check/**",
+    "**/*.min.js",
+    "**/*.min.css"
+  ],
+  "off": [],
+  "severity": {},
+  "allow": {},
+  "why": {}
+}

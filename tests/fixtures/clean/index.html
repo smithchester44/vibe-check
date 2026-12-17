@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Invoices</title>
+  <style>
+    :root { --ink: #1d2125; --surface: #fbfbfa; --accent: #2f6f5e; }
+    body { color: rgb(29 33 37); background: rgb(251 251 250); font: 15px/1.5 system-ui, sans-serif; }
+    button { transition: background-color 120ms ease-out; }
+    button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    td.num { font-variant-numeric: tabular-nums; text-align: right; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+</head>
+<body>
+  <h1>Invoices</h1>
+  <p>Three unpaid, the oldest due on 4 March.</p>
+  <table><tr><td>Northwind</td><td class="num">1,240.00</td></tr></table>
+  <button type="button">Send reminders</button>
+</body>
+</html>

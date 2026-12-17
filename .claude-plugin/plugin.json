@@ -1,0 +1,12 @@
+{
+  "name": "vibe-check",
+  "version": "0.1.0",
+  "description": "Inspect a vibe-coded app against rules for interface craft, component behaviour and engineering discipline, fix what fails with the bundled skills, and install the rules so it stays fixed.",
+  "author": {
+    "name": "Chester Smith"
+  },
+  "homepage": "https://github.com/smithchester44/vibe-check",
+  "repository": "https://github.com/smithchester44/vibe-check",
+  "license": "MIT",
+  "keywords": ["ui", "design", "code-review", "anti-slop", "accessibility", "skills"]
+}
