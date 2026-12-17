@@ -111,6 +111,13 @@ function auditPage() {
     const parent = el.parentElement && el.parentElement.closest('div, section, article, aside');
     if (parent && framed(parent) && parent.getBoundingClientRect().height > el.getBoundingClientRect().height + 20 && !parent.matches('[role="dialog"], dialog, body')) { nested++; add('LAY-2', 'P1', el, 'A framed box inside a framed box'); }
   }
+  // LAY-12: an app's content floating in a narrow centred column on a wide screen (empty gutters on both sides). Measured from the text
+  // actually painted below the first 64px (headers often span the width).
+  if (innerWidth >= 1600) {
+    let l = Infinity, r = -Infinity;
+    for (const el of texts) { if (!visible(el)) continue; const b = el.getBoundingClientRect(); if (b.top < 64 || b.width < 4) continue; l = Math.min(l, b.left); r = Math.max(r, b.right); }
+    if (isFinite(l) && l > innerWidth * 0.12 && innerWidth - r > innerWidth * 0.12 && (r - l) < innerWidth * 0.7) add('LAY-12', 'P1', document.body, 'Content sits in a centred column ' + Math.round(r - l) + 'px wide with empty gutters (' + Math.round(l) + 'px and ' + Math.round(innerWidth - r) + 'px): fill the width, left-aligned; cap only reading text');
+  }
   // Emoji painted as interface.
   for (const el of texts) { if (/\p{Extended_Pictographic}/u.test(el.textContent || '') && visible(el) && !el.closest('textarea, [contenteditable]')) { add('ICN-1', 'P0', el, 'Emoji in the interface'); break; } }
   return { url: location.href, width: innerWidth, theme: document.documentElement.dataset.theme || '', stats, findings: out };
