@@ -41,7 +41,26 @@ README, manifest files, existing AGENTS.md / CLAUDE.md / DESIGN.md / token files
 - **REGULATIONS:** new, empty or early project. Set the direction and install the rules before
   features are built; then build under them.
 
-**3. Inspect.**
+**3. Foundation decision.** Before inspecting, ask the person two questions in one message
+(the full option text and the rules for tailoring it are in `$KIT/docs/ui/foundations.md`):
+**How should the interface be rebuilt?** and **Which product should it look and feel like?**
+- Run `node $KIT/tools/inspect.js TARGET --survey` (writes nothing) for the detected stack, the kits
+  already present and the recommendation.
+- Question 1 options, recommended first and labelled "(Recommended)": A. Rebuild in React with
+  shadcn/ui on Base UI ("adopt in place" when the app is already React); B. Stay on the current stack
+  with its own kit (name it from `$KIT/docs/ui/kits.md`); C. Entirely new stack; D. Layouts only for
+  now. An app already on shadcn with Radix is recommended B (stay on Radix).
+- Question 2 options: four reference products (Linear, Attio, Stripe dashboard, Notion, Vercel,
+  Apple), the one that fits what the app is first, plus the person's own.
+- One or two plain sentences per option: what changes, effort and risk, how it will look and feel.
+  Use the agent's multiple-choice question tool if it has one, else a numbered list.
+- No interface: skip both and say so. Told "fix everything, don't ask": take the recommended
+  options and say which, in one line each.
+- Record the answers at the top of `TARGET/vibe-check/report.md` (section "Foundation decision";
+  `inspect.js` keeps it on every re-run) and, when `DESIGN.md` is written, in its Foundation and
+  Reference lines. Later steps read the decision; nothing decides it again.
+
+**4. Inspect.**
 - Automated: start the app if you can, then `node $KIT/tools/inspect.js TARGET [--url <app url>]`
   (repeat `--url` per screen). It runs `slop-scan.js` (interface tells), `code-scan.js` (code
   anti-patterns) and, with a URL, `render-audit.js`; reports the project's own detected checks;
@@ -58,35 +77,41 @@ README, manifest files, existing AGENTS.md / CLAUDE.md / DESIGN.md / token files
     `anti-patterns.md`, over the whole repo (not a diff); risky areas first (auth, money, data
     writes, external sends).
   - Behaviour: the `component-contract` skill in audit mode on each interactive primitive found
-    (menus, dialogs, tooltips, tabs, selects, fields, toasts) against `$KIT/docs/ui/contracts.md`.
+    (menus, dialogs, tooltips, tabs, selects, fields, toasts) against `$KIT/docs/ui/contracts.md`;
+    note which are hand-rolled where a kit would do (CMP-16 to CMP-23, fix skill `component-kit`).
 - A clean area is a valid result. Do not manufacture findings; judge clusters, not single hits.
 
-**4. Report and ask.** Append the judgement findings to `TARGET/vibe-check/report.md`, each as:
+**5. Report and ask.** Append the judgement findings to `TARGET/vibe-check/report.md`, each as:
 `P0|P1|P2  rule-id  evidence  what is wrong  fix skill`. P0 = broken, dishonest, inaccessible or
 unsafe; P1 = reads as generated or will cause bugs; P2 = polish. Then show the user a summary
 (counts by area and severity, the five worst findings, the fix plan by pass) and ask one question:
 **fix all, P0 only, or report only?** Skip the question only if the user already said to fix.
 
-**5. Fix in passes** (RENOVATION), smallest risk first, one commit per pass, the project's own
+**6. Fix in passes** (RENOVATION), smallest risk first, one commit per pass, the project's own
 checks run after each pass (a pass that breaks them is fixed or reverted before the next):
 1. Safety and correctness: P0 code findings (swallowed errors, fake success, secrets, insecure
    defaults) via `diagnose` and `tdd`; broken layouts and missing states via `deslop` pass 0.
-2. Direction: `ui-direction` writes `DESIGN.md` and the tokens before any restyle.
-3. Interface: `deslop` passes in its fixed order (spacing, colour, icons, copy, type, layout,
+2. Direction: `ui-direction` writes `DESIGN.md` and the tokens before any restyle, aiming at the
+   reference product from the foundation decision.
+3. Kit: `component-kit` replaces hand-rolled primitives with the stack's kit, as the foundation
+   decision chose (themed from the tokens first, then one primitive type per change, the hand-rolled
+   version deleted each time). Skipped for "layouts only" (the findings are recorded as deferred);
+   for a rebuild in React it runs the page-by-page plan instead.
+4. Interface: `deslop` passes in its fixed order (spacing, colour, icons, copy, type, layout,
    details, visuals, motion), screenshots after each.
-4. Behaviour: `component-contract` fixes per primitive.
-5. Code quality: `cut-complexity` on what the findings named; `tdd` for any behaviour you touch that
+5. Behaviour: `component-contract` fixes per primitive (and is the acceptance check for each kit swap).
+6. Code quality: `cut-complexity` on what the findings named; `tdd` for any behaviour you touch that
    has no test.
 Commit messages: `vibe-check: <pass> (<n> findings)`. One commit per pass of this list; on a small app the
 deslop sub-passes go in the Interface commit, on a large one they may be one commit each. A gate in
 `docs/ui/gates.md` outranks a skill's default (for example deslop's "keep the sections") when they disagree;
 say which gate.
 
-**6. Re-inspect.** Run `inspect.js` again with the same `--out` (it keeps your Judgement findings section and
+**7. Re-inspect.** Run `inspect.js` again with the same `--out` (it keeps your Judgement findings section and
 adds a before and after table from the first inspection) and the judgement checks on what changed. Show before and
 after counts and before/after screenshots. Get a fresh-context `ui-review` for each restyled screen.
 
-**7. Install the regulations** so it stays fixed:
+**8. Install the regulations** so it stays fixed:
 - `$KIT/templates/AGENTS.md` to `TARGET/AGENTS.md`. If one exists, merge: add missing sections,
   keep theirs, never overwrite. Add `CLAUDE.md` containing `@AGENTS.md` if absent. Fill in
   Project facts from the survey.
@@ -102,14 +127,17 @@ after counts and before/after screenshots. Get a fresh-context `ui-review` for e
   `$KIT/templates/ci-vibe-check.yml` to `.github/workflows/vibe-check.yml` if it uses GitHub.
 - Optional, ask first: the destructive-command guard (`$KIT/hooks/`, see `docs/eng/guardrails.md`).
 
-**8. Close.** Finish `TARGET/vibe-check/report.md`: mode, what was found, what was fixed (by
+**9. Close.** Finish `TARGET/vibe-check/report.md`: mode, the foundation decision, what was found, what was fixed (by
 pass, with commits), what was waived and why, what is left, how to keep it (the check command,
 CI, AGENTS.md, DESIGN.md). Tell the user the branch name and that nothing was pushed.
 
 ## REGULATIONS mode
-Run 0 to 4 (most findings will be in scaffolding), then instead of 5 and 6:
+Run 0 to 5 (most findings will be in scaffolding; the foundation decision matters most here), then
+instead of 6 and 7:
 - `ui-direction` first: product, character, world, tokens, `DESIGN.md`, before any screen exists.
-- Step 7 in full, so the rules and gates are in place before features are built.
+- `component-kit` right after it: install the kit the foundation decision chose and theme it from the
+  tokens, before any screen is built. Screens are then built from the kit's components only.
+- Step 8 in full, so the rules and gates are in place before features are built.
 - Build the requested features under `templates/AGENTS.md`, using `plan-change`, `tdd`, and for each
   screen `ui-review` before calling it done.
 
@@ -117,6 +145,8 @@ Run 0 to 4 (most findings will be in scaffolding), then instead of 5 and 6:
 | Area | Rules | Automated | Judgement skills | Fix skills |
 |---|---|---|---|---|
 | Interface look | `docs/ui/tells.md`, `craft.md` | `slop-scan.js`, `render-audit.js` | `ui-audit`, `ui-review` | `ui-direction`, `deslop` |
+| Interface foundation | `docs/ui/foundations.md` | `inspect.js --survey` | the two questions (step 3) | |
+| Interface parts | `docs/ui/kits.md` | `slop-scan.js` (CMP-16 to CMP-22), `inspect.js` (CMP-23) | `component-contract` | `component-kit` |
 | Interface behaviour | `docs/ui/contracts.md` | `render-audit.js` (focus, targets) | `component-contract` | `component-contract` |
 | Ship readiness | `docs/ui/gates.md` | `inspect.js` | `ui-review` | as the gate names |
 | Code | `docs/eng/principles.md`, `anti-patterns.md` | `code-scan.js`, project checks | `diff-review`, `blast-radius` | `cut-complexity`, `tdd`, `diagnose` |

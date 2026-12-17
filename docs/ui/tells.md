@@ -311,6 +311,45 @@ Detection conventions:
 **Fix:** pad the items, not the gaps; rows abut so the hit area is continuous.
 **Detect:** `dom:` vertical gaps between interactive siblings in a list or menu greater than 0.
 
+### Hand-rolled primitives
+
+*A generated app builds its own dialog, menu, tooltip and toast for each screen; each copy gets keyboard, focus and dismissal wrong in its own way.* The fix for all of them is the stack's component kit ([kits.md](kits.md)), applied by the `component-kit` skill in the order the foundation decision ([foundations.md](foundations.md)) chose; [contracts.md](contracts.md) says what correct behaviour is. The `src~` rules below stay quiet in a file that imports a kit.
+
+**CMP-16 Hand-rolled dialog.** `role="dialog"` or `aria-modal` on a `div` or `section`, with no `<dialog>` and no kit; its own Escape, focus and scroll code.
+**Fix:** the kit's Dialog, or native `<dialog>` with `showModal()`; delete the hand-rolled focus and Escape handling.
+**Detect:** `src~ <(div|section|aside|article|form)\b[^>]*\s(role=["'](alert)?dialog|aria-modal=)` in a file without `<dialog|showModal(` or a kit import.
+
+**CMP-17 Hand-made modal backdrop.** A `fixed inset-0 bg-black/50` div (or `position: fixed; inset: 0; background: rgba(0,0,0,.5)`) laid behind a modal.
+**Fix:** the kit's backdrop or `dialog::backdrop`; one layering system for every overlay.
+**Detect:** `src~` a class string holding `fixed`, `inset-0` and a translucent black or grey background, or a CSS block with fixed position, zero inset and a translucent black background.
+
+**CMP-18 Custom hover tooltip.** An element classed or named `tooltip` shown from `mouseenter` or `mouseover`.
+*Keyboard users never see it; it covers what it explains; it never closes on Escape.*
+**Fix:** the kit's Tooltip (opens on focus too, Escape closes it, describes its trigger), and only for supplementary text.
+**Detect:** `src~ (class|id)=["'][^"']*tooltip` in a file with a mouse-enter or mouse-over handler and no kit.
+
+**CMP-19 Hand-rolled menu.** A `role="menu"` or `.dropdown` list toggled by a click handler.
+**Fix:** the kit's Menu: arrow keys, type-ahead, Escape, focus back to the button, closes on selection.
+**Detect:** `src~ role=["']menu["']|class=["'][^"']*\bdropdown` in a file with a click handler and no kit.
+
+**CMP-20 Clickable div or span.** `onClick`, `onclick`, `@click` or `on:click` on a `div` or `span` with no role.
+*Not focusable, not announced, Enter and Space do nothing.*
+**Fix:** `<button type="button">` for an action, `<a href>` for navigation, or the kit's Button.
+**Detect:** `src~ <(div|span)\b[^>]*\s(onClick|onclick|@click|on:click)=` without `role=` in the tag.
+
+**CMP-21 Checkbox-and-knob switch.** A hidden checkbox with a sibling knob moved by `peer-checked:translate-x` or `:checked + .slider { transform: translateX }`. (P2.)
+**Fix:** the kit's Switch, or `<input type="checkbox" role="switch">` styled.
+**Detect:** `src~ peer-checked:(after:)?translate-x-|:checked\s*\+\s*\.?(slider|switch|toggle)` with a `translateX`.
+
+**CMP-22 Timer toast.** A fixed container classed or named `toast` or `snackbar`, filled and emptied with `setTimeout`. (P2.)
+*Not announced, gone before it is read, errors vanish with it.*
+**Fix:** the kit's toast (a live region, pauses on hover and focus, errors persist with a retry).
+**Detect:** `src~ (class|id)=["'][^"']*(toast|snackbar)` in a file with `setTimeout` and a fixed position, and no kit.
+
+**CMP-23 No component kit.** The app has an interface, no kit in its dependencies (or loaded from a CDN, or shadcn's `components.json`), and at least one of CMP-16 to CMP-22. Reported once for the project.
+**Fix:** the foundation decision, then `component-kit`.
+**Detect:** `tools/inspect.js` (project-level).
+
 ## Icons, emoji, imagery
 
 **ICN-1 `[P0]` Emoji as interface icons.** Emoji in nav, buttons, headings, list bullets, status, counts, greetings.

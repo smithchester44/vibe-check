@@ -1,6 +1,6 @@
 ---
 name: ui-audit
-description: 'Audit an interface for machine-made tells, missing states and accessibility failures, and produce an evidence-backed punch list without editing anything. Use for "audit the UI", "does this look AI-generated", "what makes this look vibe coded", "UI review before we fix", "find the slop", or step 3 of a vibe-check.'
+description: 'Audit an interface for machine-made tells, missing states and accessibility failures, and produce an evidence-backed punch list without editing anything. Use for "audit the UI", "does this look AI-generated", "what makes this look vibe coded", "UI review before we fix", "find the slop", or step 4 of a vibe-check.'
 ---
 
 # ui-audit

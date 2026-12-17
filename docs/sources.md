@@ -39,6 +39,32 @@ This kit paraphrases, merges and reorganises ideas from the sources below. It do
 | [shadcn/ui](https://ui.shadcn.com) | MIT | Semantic token pairs with foregrounds, owned copied code, `data-slot` attributes, variant maps. |
 | [MDN: Popover API and `<dialog>`](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using) | CC-BY-SA 2.5 (prose) | Top layer, `closedby`, invoker commands, `@starting-style`, CSS anchor positioning. |
 
+## Component kits
+
+Recommended in [ui/kits.md](ui/kits.md) and [ui/foundations.md](ui/foundations.md); facts (versions, licences, coverage) checked in December 2026 against each project's registry entry, release notes and licence file. Nothing is copied from them.
+
+| Kit | Licence | Used for |
+|---|---|---|
+| [Base UI](https://base-ui.com) (mui/base-ui) | MIT | The default React behaviour layer (stable since 1.0, December 2025). |
+| [shadcn/ui](https://ui.shadcn.com) | MIT | The default styled layer for React; Base UI by default since July 2026, Radix still supported. |
+| [Radix Primitives](https://www.radix-ui.com/primitives) | MIT | Kept for apps already on shadcn with Radix. |
+| [React Aria Components](https://react-aria.adobe.com) (adobe/react-spectrum) | Apache-2.0 | The React choice when accessibility, internationalisation or date fields dominate. |
+| [Ark UI](https://ark-ui.com) and [Zag.js](https://zagjs.com) | MIT | One behaviour across React, Vue, Svelte, Solid and plain JavaScript. |
+| [Reka UI](https://reka-ui.com) and [shadcn-vue](https://www.shadcn-vue.com) | MIT | Vue. |
+| [Nuxt UI](https://ui.nuxt.com) | MIT | Nuxt. |
+| [Bits UI](https://bits-ui.com) and [shadcn-svelte](https://www.shadcn-svelte.com) | MIT | Svelte. |
+| [Kobalte](https://kobalte.dev) | MIT | SolidJS. |
+| [Angular Aria](https://angular.dev/guide/aria/overview) and the [Angular CDK](https://material.angular.dev/cdk) | MIT | Angular. |
+| [Spartan](https://www.spartan.ng) | MIT | Angular with the shadcn model. |
+| [Web Awesome](https://webawesome.com) (shoelace-style/webawesome) | Free core MIT; Pro tier commercial (not recommended here) | No-framework and no-build apps, beside native HTML. |
+| [Mantine](https://mantine.dev) | MIT | Named as a styled React kit to keep if present. |
+| [Floating UI](https://floating-ui.com) | MIT | Positioning for native popovers. |
+| [web-features](https://github.com/web-platform-dx/web-features) (the data behind Baseline) | Apache-2.0 | Browser support of `<dialog>`, `popover`, invoker commands, anchor positioning and the rest. |
+
+Avoid-list facts come from the projects' own pages: the PrimeUI licence file shipped with PrimeVue 5, PrimeReact 11 and PrimeNG 22; the Shoelace site's sunset notice; Material Web's maintenance-mode announcement (discussion 5642); Tippy.js's last release on npm.
+
+The reference products in [ui/foundations.md](ui/foundations.md) (Linear, Attio, Stripe, Notion, Vercel, Apple) are trademarks of their owners, named only so a person can say what look they want. The token descriptions there are this kit's own starting points, not measurements of those products.
+
 ## Engineering
 
 | Source | Licence | What it contributed |

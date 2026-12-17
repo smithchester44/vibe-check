@@ -1,6 +1,6 @@
 ---
 name: deslop
-description: 'Fix an interface''s machine-made tells in a fixed order of passes (correctness, spacing, colour, icons, copy, type, layout, details, visuals, motion), re-screenshotting after each, without breaking behaviour. Use for "deslop the UI", "fix the slop", "make this look less AI", "make it look designed", "apply the audit", or step 5 of a vibe-check. Not for code clean-up (use simplify).'
+description: 'Fix an interface''s machine-made tells in a fixed order of passes (correctness, spacing, colour, icons, copy, type, layout, details, visuals, motion), re-screenshotting after each, without breaking behaviour. Use for "deslop the UI", "fix the slop", "make this look less AI", "make it look designed", "apply the audit", or step 6 of a vibe-check. Not for code clean-up (use simplify).'
 ---
 
 # deslop

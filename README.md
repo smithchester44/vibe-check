@@ -1,6 +1,6 @@
 # vibe-check
 
-Point your coding agent at a vibe-coded app and it inspects the whole thing against a set of rules: does the interface look machine-made, do the menus and dialogs behave properly, is the code the kind an engineer would sign off. It writes a report, fixes what fails on a branch using the skills in this kit, and then installs the rules in your repo so it stays fixed.
+Point your coding agent at a vibe-coded app and it inspects the whole thing against a set of rules: does the interface look machine-made, is it built from a standard component kit or from home-made parts, do the menus and dialogs behave properly, is the code the kind an engineer would sign off. It writes a report, fixes what fails on a branch using the skills in this kit, and then installs the rules in your repo so it stays fixed.
 
 It works with any agent that can read files and run commands (Claude Code, Cursor, Codex and the like) and any web stack. Nothing to configure first.
 
@@ -25,11 +25,32 @@ Pick one:
    ```
    > Run vibe-check on this repo.
 
+## First, two choices
+
+Before it inspects anything, the agent asks you two questions in one message, with its recommendation first. You need no design or engineering background to answer; each option says what changes, how much work it is and how the app will look afterwards. Say "fix everything, don't ask" and it takes the recommended options and tells you which.
+
+**1. How should the interface be rebuilt?**
+- **Rebuild in React with shadcn/ui on Base UI (recommended).** The standard modern component kit, moved to page by page behind a preview switch while the old pages keep working. The biggest jump in quality and the most work. If your app is already React, this means adopting the kit in place, with no framework change.
+- **Stay on your current stack with its own kit.** For example shadcn-vue for Vue, shadcn-svelte for Svelte, or the browser's built-in dialogs plus Web Awesome for a no-build app. A smaller step with less risk, and a few trade-offs it spells out.
+- **Entirely new stack.** A fresh codebase (for example Next.js or SvelteKit with a shadcn kit), only when the current code is beyond saving. The most effort.
+- **Layouts only for now.** Spacing, density and page layouts redesigned around today's components. The fastest; the home-made menus and dialogs stay for later.
+
+**2. Which product should it look and feel like?**
+- **Linear:** dense, keyboard-first, a list beside the open item, almost no boxes, quiet greys and one accent.
+- **Attio:** dense tables, a slim sidebar, records that open in a side panel, calm colour.
+- **Stripe dashboard:** clean and data-first, excellent tables and numbers, generous white space.
+- **Notion:** calm and document-like, lots of white space, gentle type.
+- **Vercel:** black and white, sharp, technical.
+- **Apple (iOS):** soft, rounded and friendly, large touch targets.
+- Or any product you like.
+
+It recommends the reference that fits what your app is (a queue of work suits Linear, tables of records suit Attio, numbers and billing suit Stripe, writing suits Notion). The look borrows the feel, never the logo or brand colours. Both answers go at the top of the report and into `DESIGN.md`. Full option text: [docs/ui/foundations.md](docs/ui/foundations.md).
+
 ## Renovation or building regulations
 
-**Renovation** is for an app that already exists. The agent inspects everything, shows you a report, asks whether to fix all, only the serious problems, or nothing, and then works through the fixes in passes, checking the app still works after each one. You get before and after screenshots.
+**Renovation** is for an app that already exists. The agent inspects everything, shows you a report, asks whether to fix all, only the serious problems, or nothing, and then works through the fixes in passes, checking the app still works after each one. One pass swaps the app's home-made dialogs, menus, tooltips, tabs, selects and toasts for the component kit you chose, one kind at a time, deleting the home-made version each time. You get before and after screenshots.
 
-**Building regulations** is for a new or early project. The agent sets a visual direction and design tokens first, installs the rules and a CI check, and then builds your features under them, so the slop never gets in.
+**Building regulations** is for a new or early project. The agent sets a visual direction and design tokens first, installs and themes the component kit, installs the rules and a CI check, and then builds your features under them, so the slop never gets in.
 
 The agent picks the mode from what it finds and tells you why.
 
@@ -39,6 +60,7 @@ The agent picks the mode from what it finds and tells you why.
 |---|---|---|---|
 | Looks machine-made: gradients, default palette, tracked caps, emoji icons, invented stats, template layouts | `tools/slop-scan.js` | `ui-audit` | [docs/ui/tells.md](docs/ui/tells.md), [craft.md](docs/ui/craft.md) |
 | Rendered problems: contrast, tap targets, overflow, focus rings, fonts not loading | `tools/render-audit.js` | `ui-audit` | [docs/ui/gates.md](docs/ui/gates.md) |
+| Built from home-made parts instead of a standard component kit (shadcn/ui on Base UI, its ports, Web Awesome, native HTML) | `slop-scan.js` (CMP-16 to CMP-22), `inspect.js` (kit survey, CMP-23) | `component-kit` | [docs/ui/kits.md](docs/ui/kits.md), [foundations.md](docs/ui/foundations.md) |
 | Behaviour of menus, dialogs, tooltips, tabs, forms, toasts | `render-audit.js` (focus, targets) | `component-contract` | [docs/ui/contracts.md](docs/ui/contracts.md) |
 | Code quality: swallowed errors, fake abstractions, tests that cannot fail, suppressed checks | `tools/code-scan.js`, your own lint and tests | `diff-review`, `blast-radius` | [docs/eng/principles.md](docs/eng/principles.md), [anti-patterns.md](docs/eng/anti-patterns.md) |
 | Safety: destructive commands, secrets, weakened gates | `code-scan.js`, optional hook | `diff-review` | [docs/eng/guardrails.md](docs/eng/guardrails.md) |
@@ -51,6 +73,7 @@ It does:
 - work on a new branch, `vibe-check/<date>`, with one commit per pass;
 - report first and ask before fixing;
 - keep your features, behaviour, wording and page structure, unless a rule needs a change (and it says which);
+- with your say-so, add the component kit you chose and theme it from your tokens;
 - add `AGENTS.md` (the rules for future agent work), `DESIGN.md` (your design direction and tokens), `.slopscan.json`, the scan scripts and a CI check. An existing `AGENTS.md` is merged, never overwritten.
 
 It never:
@@ -64,8 +87,8 @@ It never:
 | Path | What |
 |---|---|
 | `AGENTS.md` | The procedure the agent follows when running vibe-check |
-| `skills/` | 18 skills: `vibe-check` (the whole run), interface (`ui-direction`, `ui-audit`, `deslop`, `ui-review`, `component-contract`) and engineering (`grill`, `plan-change`, `tdd`, `diagnose`, `diff-review`, `blast-radius`, `cut-complexity`, `verify-app`, `ship-check`, `handoff`, `adr`, `retro`) |
-| `docs/ui/` | The tells catalogue, craft rules, component behaviour contracts, review gates, process |
+| `skills/` | 19 skills: `vibe-check` (the whole run), interface (`ui-direction`, `ui-audit`, `deslop`, `ui-review`, `component-contract`, `component-kit`) and engineering (`grill`, `plan-change`, `tdd`, `diagnose`, `diff-review`, `blast-radius`, `cut-complexity`, `verify-app`, `ship-check`, `handoff`, `adr`, `retro`) |
+| `docs/ui/` | The foundation decision, component kits per stack, the tells catalogue, craft rules, component behaviour contracts, review gates, process |
 | `docs/eng/` | Engineering principles, anti-patterns, guardrails |
 | `tools/` | `inspect.js`, `slop-scan.js`, `code-scan.js`, `render-audit.js` |
 | `templates/` | What gets installed into your repo: `AGENTS.md`, `slopscan.json`, `ci-vibe-check.yml` |
@@ -92,7 +115,7 @@ vibe-check paraphrases and reorganises ideas from the projects below; it does no
 - [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) (MIT)
 - [emilkowalski/skills](https://github.com/emilkowalski/skills) (MIT)
 - [funboy322/avoid-ai-design](https://github.com/funboy322/avoid-ai-design) (MIT)
-- [Base UI](https://base-ui.com) (MIT), [Radix Primitives](https://www.radix-ui.com/primitives) (MIT), [React Aria](https://react-aria.adobe.com) (Apache-2.0), [Zag.js](https://zagjs.com) (MIT), [Floating UI](https://floating-ui.com) (MIT), [shadcn/ui](https://ui.shadcn.com) (MIT)
+- [Base UI](https://base-ui.com) (MIT), [Radix Primitives](https://www.radix-ui.com/primitives) (MIT), [React Aria](https://react-aria.adobe.com) (Apache-2.0), [Zag.js](https://zagjs.com) (MIT), [Floating UI](https://floating-ui.com) (MIT), [shadcn/ui](https://ui.shadcn.com) (MIT); the kits recommended per stack (Ark UI, Reka UI, Bits UI, Kobalte, Angular Aria, Nuxt UI, Web Awesome and others) are listed with their licences in [docs/sources.md](docs/sources.md#component-kits)
 - [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/) (W3C licence), [MDN](https://developer.mozilla.org) (CC-BY-SA 2.5)
 - [garrytan/gstack](https://github.com/garrytan/gstack) (MIT)
 - [mattpocock/skills](https://github.com/mattpocock/skills) (MIT)

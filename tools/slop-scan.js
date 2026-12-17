@@ -13,6 +13,7 @@
  *
  * .slopscan.json: { "ignore": ["dist/**", "src/generated.css"], "off": ["TYP-12"], "severity": { "COL-5": "P1" },
  *                   "allow": { "ICN-3": ["src/legacy/**"] }, "why": { "TYP-12": "reasons are kept here, read by people" } }
+ * A rule with `needs` runs only in a file matching every `needs` pattern; one with `unless` is skipped in a file matching any of them.
  * Inline: a line containing `slop-ok` (optionally `slop-ok: ID`) is skipped for that rule.
  */
 'use strict';
@@ -25,6 +26,9 @@ const SKIP_DIR = /^(node_modules|\.git|dist|build|out|coverage|\.next|\.nuxt|\.s
 const NOT_UI = /(^|\/)(scripts?|tests?|__tests__|spec|e2e|cypress|playwright|bin|cli|tools|migrations?|fixtures?)\/|[._-](test|spec|stories)\.\w+$|\.(mjs|cjs)$/i;
 const VENDOR_NAME = /(^|\/)(vendors?|third[_-]party|bower_components)\/|(jquery|swiper|bootstrap|lodash|moment|chart|d3|three|gsap|slick|owl\.carousel|select2|popper|tailwind)([.-][\w.-]*)?\.(js|css)$|[.-]bundle\.(js|css)$/i;
 const vendored = (rel, src) => VENDOR_NAME.test(rel) || /^\s*\/\*[!*][\s\S]{0,400}(@license|\(c\)|copyright|MIT License|v\d+\.\d+\.\d+)/i.test(src.slice(0, 600));
+
+// A file that imports or uses a component kit: the hand-rolled-primitive rules stay quiet there (the kit's own wrappers look hand-rolled).
+const KIT_RE = /\bfrom\s+['"](?:@base-ui\/react|@base-ui-components\/react|radix-ui|@radix-ui\/|react-aria-components|react-aria\b|@react-aria\/|@ark-ui\/|reka-ui|radix-vue|bits-ui|@kobalte\/core|@angular\/aria|@angular\/cdk|@spartan-ng\/|@nuxt\/ui|@awesome\.me\/webawesome|@shoelace-style\/shoelace|@headlessui\/|@mantine\/|@chakra-ui\/|@heroui\/|@nextui-org\/|@zag-js\/|vaul|cmdk|sonner|vue-sonner|svelte-sonner|react-hot-toast|react-toastify|notistack|(?:@|~|\$lib)\/components\/ui\/|(?:\.{1,2}\/)+components\/ui\/)|<(?:wa|sl)-[a-z]|\bwebawesome\b|\bdata-bs-toggle\b/;
 
 // where: 'src' = the whole file text; 'text' = visible strings only (text nodes between tags and string literals).
 const RULES = [
@@ -50,6 +54,14 @@ const RULES = [
   { id: 'CMP-10', sev: 'P1', where: 'src', re: /(?<![\w.$])(window\.)?(alert|confirm|prompt)\(\s*['"`]/g, msg: 'Native alert/confirm/prompt', fix: 'An in-app dialog for destructive actions, undo for reversible ones' },
   { id: 'CMP-12', sev: 'P1', where: 'src', ui: true, re: /dicebear|pravatar|boring-avatars|ui-avatars\.com|robohash|randomuser\.me|placehold\.co|via\.placeholder|picsum\.photos|unsplash\.com\/random|Lorem ipsum/gi, msg: 'Placeholder identity or media', fix: 'Real data, or an honest empty state' },
   { id: 'CMP-13', sev: 'P1', where: 'src', re: /lovable-tagger|lovable\.dev|gpt-engineer|v0\.(dev|app)|bolt\.new|<meta\s+name=["']generator/gi, msg: 'Builder fingerprint left in', fix: 'Remove it' },
+  // Hand-rolled primitives (docs/ui/kits.md): the piece a component kit already does properly, built by hand. Skipped in a file that uses a kit.
+  { id: 'CMP-16', sev: 'P1', where: 'src', ui: true, unless: [KIT_RE, /<dialog\b|showModal\s*\(/], re: /<(?:div|section|aside|article|form)\b[^>]*?\s(?:role\s*=\s*\{?\s*["'`](?:alert)?dialog["'`]|aria-modal\s*=)|setAttribute\(\s*['"](?:role['"]\s*,\s*['"](?:alert)?dialog|aria-modal)['"]/g, msg: 'Hand-rolled dialog: role="dialog" or aria-modal on a div, no <dialog> and no kit', fix: 'The kit\'s Dialog (or native <dialog> with showModal()); delete the hand-rolled focus and Escape code' },
+  { id: 'CMP-17', sev: 'P1', where: 'src', ui: true, unless: [KIT_RE], re: /\b(?:class|className)\s*=\s*\{?\s*["'`]([^"'`]*)["'`]|\{([^{}]*position:\s*fixed[^{}]*)\}/g, test: m => m[1] !== undefined ? /(^|\s)fixed(\s|$)/.test(m[1]) && /(^|\s)inset-0(\s|$)/.test(m[1]) && /(^|\s)bg-(black|gray|slate|zinc|neutral|stone)(-\d{2,3})?\/\d{1,3}(\s|$)|(^|\s)bg-opacity-\d+/.test(m[1]) : /inset:\s*0\b|top:\s*0\b[^}]*left:\s*0\b|left:\s*0\b[^}]*top:\s*0\b/.test(m[2]) && /background(-color)?:\s*rgba?\(\s*0[\s,]+0[\s,]+0\s*[,/]/.test(m[2]), msg: 'Full-screen fixed backdrop built by hand for a modal', fix: 'The kit\'s Dialog backdrop (or dialog::backdrop); one layering system for every overlay' },
+  { id: 'CMP-18', sev: 'P1', where: 'src', ui: true, needs: [/mouse(enter|over)\b|onMouse(Enter|Over)\b/i], unless: [KIT_RE], re: /\b(?:class|className|id)\s*=\s*\{?\s*["'`][^"'`\n]*tooltip|getElementById\(\s*['"][\w-]*tooltip|querySelector\(\s*['"][.#][\w-]*tooltip|classList\.(?:add|toggle)\(\s*['"][\w-]*tooltip/gi, msg: 'Custom tooltip shown on mouse hover', fix: 'The kit\'s Tooltip: opens on focus too, Escape closes it, describes its trigger' },
+  { id: 'CMP-19', sev: 'P1', where: 'src', ui: true, needs: [/\bon[Cc]lick\b|@click\b|on:click\b|v-on:click\b|\(click\)|addEventListener\(\s*['"]click/], unless: [KIT_RE], re: /\brole\s*=\s*\{?\s*["'`]menu["'`]|\b(?:class|className)\s*=\s*\{?\s*["'`][^"'`\n]*\bdropdown(?:-menu|-content|-list)?\b/g, msg: 'Hand-rolled dropdown or menu toggled on click', fix: 'The kit\'s Menu (arrow keys, type-ahead, Escape, focus back to the button)' },
+  { id: 'CMP-20', sev: 'P1', where: 'src', ui: true, re: /<(div|span)\b([^>]*?\s(?:onClick|onclick|@click|v-on:click|on:click|\(click\))\s*=[^>]*)>/g, test: m => !/\brole\s*=/.test(m[2]), msg: 'Clickable div or span used as a button (no keyboard, no role)', fix: 'A real <button type="button"> or <a href>, or the kit\'s Button' },
+  { id: 'CMP-21', sev: 'P2', where: 'src', ui: true, unless: [KIT_RE], re: /\bpeer-checked:(?:after:)?translate-x-[\w[\].\/-]+|input(?:\[type=["']?checkbox["']?\])?:checked\s*\+\s*[.\w-]*(?:slider|switch|toggle|knob)[^{]*\{[^}]*transform:\s*translateX/g, msg: 'Toggle switch built from a hidden checkbox and a sliding knob', fix: 'The kit\'s Switch, or <input type="checkbox" role="switch">' },
+  { id: 'CMP-22', sev: 'P2', where: 'src', ui: true, needs: [/\bsetTimeout\s*\(/, /(^|[\s"'`])fixed(\s|["'`]|$)|position:\s*fixed/], unless: [KIT_RE], re: /\b(?:class|className|id)\s*=\s*\{?\s*["'`][^"'`\n]*\b(?:toast|snackbar)s?\b|classList\.add\(\s*['"](?:toast|snackbar)/gi, msg: 'Toast system built from a fixed container and setTimeout', fix: 'The kit\'s toast (announced to screen readers, pauses on hover and focus, errors stay)' },
   // Icons
   { id: 'ICN-1', sev: 'P0', where: 'text', re: /[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F2FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]\uFE0F?/gu, msg: 'Emoji in interface text', fix: 'An SVG icon from the one icon set, or no icon' },
   { id: 'ICN-2', sev: 'P1', where: 'text', re: /[\u2190-\u21FF\u2713-\u2717\u00D7\u2605\u2606\u260E\u2709\u27A4\u279C]|&(times|rarr|larr|check|hellip);/g, msg: 'Symbol character used as an icon', fix: 'An SVG icon, or a word' },
@@ -119,6 +131,7 @@ function textSegments(src) {
   while ((m = lit.exec(src))) {
     const s = m[1] || m[2] || m[3] || '';
     if (/^[\w./:@#?&=%-]+$/.test(s) && !/\s/.test(s)) continue; // identifiers, paths, URLs, class tokens
+    { const toks = s.trim().split(/\s+/); if (toks.length >= 2 && toks.filter(t => /^[!\w[\]:/.%#()&>*@,=+'"-]+$/.test(t) && /[-:[]/.test(t)).length / toks.length >= 0.6) continue; } // a class list
     const inner = s.split(/<[^>]*>/); let off = m.index + 1;
     for (const part of inner) { if (part.trim()) segs.push({ at: off, s: part }); off += part.length; }
   }
@@ -162,6 +175,7 @@ function scan(files, cfg, root) {
     const text = uiText ? textSegments(src) : [];
     for (const r of RULES) {
       if (off.has(r.id) || (allowRe[r.id] || []).some(re => re.test(rel)) || (r.ui && !uiText)) continue;
+      if ((r.needs && !r.needs.every(re => re.test(src))) || (r.unless && r.unless.some(re => re.test(src)))) continue;
       const hits = [];
       if (r.where === 'src') { r.re.lastIndex = 0; let m; while ((m = r.re.exec(src))) { if (!r.test || r.test(m)) hits.push({ at: m.index, match: m[0] }); if (m[0] === '') r.re.lastIndex++; } }
       else for (const seg of text) { r.re.lastIndex = 0; let m; while ((m = r.re.exec(seg.s))) { if (!r.test || r.test(m)) hits.push({ at: seg.at + m.index, match: m[0] }); if (m[0] === '') r.re.lastIndex++; } }
@@ -210,4 +224,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { RULES, PROJECT_RULES, scan, textSegments, stripComments };
+module.exports = { RULES, PROJECT_RULES, KIT_RE, scan, textSegments, stripComments };

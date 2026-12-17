@@ -34,7 +34,16 @@
       </div>
       <p id="msg" class="mt-2 text-green-300"></p>
     </section>
+    <div class="task-row" onclick="openTask(1)">Water the plants</div>
+    <label class="relative inline-flex"><input type="checkbox" class="sr-only peer"><span class="w-11 h-6 after:absolute after:h-5 after:w-5 peer-checked:after:translate-x-full"></span></label>
+    <span id="tip" class="tooltip hidden" onmouseenter="showTip()">Due tomorrow</span>
+    <div class="dropdown-menu hidden" onclick="toggleMenu()"><a href="#">Rename</a><a href="#">Archive</a></div>
+    <div id="toast" class="toast fixed bottom-4 right-4 hidden"></div>
   </main>
+  <div id="overlay" class="fixed inset-0 bg-black/50 hidden">
+    <div role="dialog" aria-modal="true" class="rounded-2xl p-6 bg-white/10">Edit task</div>
+  </div>
+  <script>function notify(t) { const el = document.getElementById('toast'); el.textContent = t; setTimeout(() => el.classList.add('hidden'), 3000); }</script>
   <script src="app.js"></script>
 </body>
 </html>

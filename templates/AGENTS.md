@@ -52,6 +52,9 @@ reasons behind each rule are in `.vibe-check/docs/eng/principles.md`.
   no tracked uppercase labels, no gradient text, no emoji or symbol glyphs as icons, no invented
   numbers.
 - Every control has all eight states; every data region has loading, empty, error and full.
+- Use the project's component kit (named in Project facts and `DESIGN.md`; choosing one:
+  `.vibe-check/docs/ui/kits.md`). Never hand-roll a dialog, menu, tooltip, tabs, select, toast or
+  switch; if the kit lacks a piece, say so and follow its contract.
 - Interactive primitives (menus, dialogs, tooltips, tabs, fields) follow
   `.vibe-check/docs/ui/contracts.md`.
 - Before calling a screen done: `node scripts/slop-scan.js --strict` passes, screenshots at 1440,
@@ -85,7 +88,7 @@ reasons behind each rule are in `.vibe-check/docs/eng/principles.md`.
 ## Skills
 Workflow: `grill`, `plan-change`, `tdd`, `diagnose`, `diff-review`, `blast-radius`, `cut-complexity`,
 `verify-app`, `ship-check`, `handoff`, `adr`, `retro`. Interface: `ui-direction`, `ui-audit`,
-`deslop`, `ui-review`, `component-contract`. Re-inspect the whole repo: `vibe-check`.
+`deslop`, `ui-review`, `component-contract`, `component-kit`. Re-inspect the whole repo: `vibe-check`.
 
 ## Project facts (fill in)
 - What this is, in one line:
@@ -102,5 +105,6 @@ Workflow: `grill`, `plan-change`, `tdd`, `diagnose`, `diff-review`, `blast-radiu
 - External services and where their credentials live (names only, never values):
 - Where decisions are recorded (e.g. docs/adr/) and the domain glossary (e.g. GLOSSARY.md):
 - Design contract (`DESIGN.md`) and token file:
+- Component kit, and where its components live (e.g. `src/components/ui/`):
 - How to verify UI or end-to-end behaviour (script, skill, or manual steps):
 - Known gotchas:
