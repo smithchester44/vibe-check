@@ -43,9 +43,11 @@
   --feel-solid-edge: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.14);
   --feel-dim: rgb(14 20 20 / 0.34);
   --feel-ok: var(--success, oklch(0.6 0.13 155));
-  /* Texture: fine grain for the chrome only, never over content or fixed to the viewport. */
+  /* Texture: fine grain for the chrome only, never over content or fixed to the viewport. The SVG's slashes are percent-encoded so no `//`
+     appears in the stylesheet outside a comment: some hosts that serve HTML read such a `//` as a comment and cut the rest of the line,
+     which in a minified stylesheet is everything after it. */
   --feel-grain-opacity: 0.035;
-  --feel-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --feel-grain: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Dark: elevation by lightness first (each step up is lighter), a faint lit top edge, and deeper shadows that read on a dark canvas. */

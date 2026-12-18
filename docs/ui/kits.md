@@ -198,7 +198,8 @@ A kit's defaults are flat on purpose: one tone, no texture, fades. Once the kit'
 4. **Layout:** the sidebar is `feel-chrome`, the page `feel-canvas`, list panes and table blocks `feel-raised`, the open object `feel-stage`, the open row `feel-selected`. A list-and-detail view is a `feel-focus-host` with the list as `feel-focus-target` and the detail as `feel-focus-work`.
 5. **Icons that change:** `<Swap>` for every conditional icon (copy and copied, sort direction, play and pause); a disclosure is one chevron with `feel-turn`.
 6. **Keyboard navigation:** call `nudge(listElement, dir)` when j, k or an arrow key is pressed at the first or last item.
-7. **Check it** in both themes at 2x slow motion (DevTools, Animations), with reduced motion on, and with `tools/render-audit.js` (COL-15).
+7. **No `//` outside a comment in the built stylesheet.** Some hosts that serve an app's HTML treat it as a line comment and drop the rest of the line, which in a minified stylesheet is most of it (every icon button then shows its hidden spinner and tick). Percent-encode it in URLs (`%2F%2F`), fail the build on it, and if the app is served by such a host, serve it the same way in the test harness so screenshots show what production shows.
+8. **Check it** in both themes at 2x slow motion (DevTools, Animations), with reduced motion on, and with `tools/render-audit.js` (COL-15).
 
 ## Migration method
 
