@@ -18,8 +18,9 @@ Work from an audit punch list (run `ui-audit` first if there is none) and a dire
 5. **Type:** scale, roles, sentence case, tabular numerals, no tracked caps.
 6. **Layout:** alignment, hierarchy, proportions; keep sections and their order unless asked.
 7. **Details:** radii, eight states, badges, tables, charts.
+7b. **Depth:** after stripping, put depth back with jobs: chrome sunk with a fine grain, the work raised, the open object staged, the open row a surface, material on controls, in every theme (COL-15; `templates/ui/feel.css`, kits.md "Feel").
 8. **Visuals:** the one rich moment, from real product or data; never filler.
-9. **Motion:** last; budget and reduced-motion path from craft.md.
+9. **Motion:** last; budget and reduced-motion path from craft.md; feedback that keeps the eye (success on the pressed element, icons crossfaded, edges that give, wipes for arrivals, the rest dimmed while editing) and the Doherty, Fitts and Hick laws (MOT-12 to MOT-17, STA-10, CMP-24, CMP-25; `templates/ui/feel.tsx`).
 
 ## Rules while fixing
 - Never break working code, props, routing, data flow or accessibility; never invent facts (leave a marked gap); never swap one decoration or trend for another; keep the real brand.

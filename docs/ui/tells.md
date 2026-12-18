@@ -95,6 +95,11 @@ Detection conventions:
 **Fix:** none on text; elevation from the surface ladder ([craft.md](craft.md#borders-shadows-elevation)).
 **Detect:** `src~ text-shadow:(?!\s*none)`; `src~ box-shadow:\s*-?\d+px\s+-?\d+px\s+0(px)?\s` with a non-zero offset and zero blur.
 
+**COL-15 Flat and monotonal.** Sidebar, canvas, list, the open item and the buttons on one tone; no surface lifted, no edge lit, the selected row a faint tint; a screen that reads as a wireframe in both themes.
+*The opposite failure to COL-4: decoration was stripped and nothing was put in its place, so nothing tells the eye where to look.*
+**Fix:** at least three surface levels with jobs (chrome sunk with a fine grain, canvas, the work raised, the open object staged, floating layers highest), material on controls (lit top edge, pressed controls sink), the open row as its own surface; designed for each theme ([craft.md](craft.md#depth-and-texture), `templates/ui/feel.css`).
+**Detect:** `dom:` no raised surface (a non-inset shadow) outside floating layers and the large regions of the screen within 8 points of lightness (L*) of each other (`tools/render-audit.js`); `judge` in each theme.
+
 ## Typography
 
 **TYP-1 `[P0]` Tracked uppercase micro-labels and eyebrows.** Small capitals with wide letter-spacing above headings ("OUR FEATURES"), on table heads, nav, tags, stat labels ("PAID THIS MONTH"); kicker chips above a hero heading.
@@ -350,6 +355,16 @@ Detection conventions:
 **Fix:** the foundation decision, then `component-kit`.
 **Detect:** `tools/inspect.js` (project-level).
 
+**CMP-24 The primary action small and far (Fitts's law).** The approve or send control is an icon the size of its neighbours across the screen from the draft it acts on; frequent actions scattered; targets under 24px.
+*Time to hit a target grows with distance and shrinks with size: every use pays for it.*
+**Fix:** the area's primary action is its largest control and sits beside the object it acts on; frequent actions together, destructive ones a little apart; hit areas at least 24x24, 44x44 on touch.
+**Detect:** `dom:` the primary button's size against the others in its area and its distance from the edited field; `judge`.
+
+**CMP-25 Too many choices at once (Hick's law).** A toolbar of eight equal buttons, every row action always visible, a settings page with every option open.
+*Decision time grows with the number of choices.*
+**Fix:** one primary per area, at most about five visible actions, the rest in an overflow menu; progressive disclosure for options; search or grouping for long lists.
+**Detect:** `dom:` more than five visible buttons in one toolbar or row; `judge`.
+
 ## Icons, emoji, imagery
 
 **ICN-1 `[P0]` Emoji as interface icons.** Emoji in nav, buttons, headings, list bullets, status, counts, greetings.
@@ -380,7 +395,7 @@ Detection conventions:
 **ICN-6 Decorative filler visuals.** Glossy 3D blobs, orbs, nebulas, floating cubes, glowing brains, robots, circuit lines; hand-drawn SVG "illustrations" of objects; empty gradient boxes where a picture should be; grain over the whole page; sparklines and progress rings as filler.
 *Says nothing about the product.*
 **Fix:** the product itself (a real screenshot or the real component), a real photograph, or type at scale; in apps, the rich moment is a real chart or figure, not an image.
-**Detect:** large absolutely positioned elements with blur or gradient and no text; inline `<svg>` over ~120px with many paths and no `role="img"` or label; `src~ noise|grain` overlays fixed to the viewport.
+**Detect:** large absolutely positioned elements with blur or gradient and no text; inline `<svg>` over ~120px with many paths and no `role="img"` or label; `src~ noise|grain` overlays fixed to the viewport. A fine grain as a layer under the chrome's own content is texture, not this tell ([craft.md](craft.md#depth-and-texture)).
 
 **ICN-7 Decorative SVG without a name or `aria-hidden`.** Icons read aloud as "image" or as path data; icon-only controls with no label.
 *An accessibility defect generated code makes constantly.*
@@ -506,6 +521,36 @@ Detection conventions:
 **Fix:** no animation for keyboard-initiated actions, theme switches or anything used dozens of times a day; occasional surfaces (dialogs, drawers, toasts) animate.
 **Detect:** judge; `src~ transition` on `html`/`:root` colour properties without a guard that disables transitions during a theme switch.
 
+**MOT-12 Success that swaps the element out.** The pressed button disappears and "Saved" text, a check icon in another place or a toast appears instead; the eye loses where it was.
+*The interface answers somewhere the person is not looking.*
+**Fix:** confirm on the same element: it grows a little and a ring spreads from it, then settles; an action that removes its own row needs nothing more ([craft.md](craft.md#motion), `useFeedback` in `templates/ui/feel.tsx`).
+**Detect:** `judge`: press each action and watch where the answer appears; `src~` a conditional that renders a different element in the button's place on success.
+
+**MOT-13 Icons swapped hard.** `{open ? <ChevronDown/> : <ChevronRight/>}`, `{copied ? <Check/> : <Copy/>}`: one icon replaced by another in a single frame.
+*A hard swap looks like a glitch.*
+**Fix:** crossfade with a blur (both mounted, about 200ms; `Swap` in `templates/ui/feel.tsx`); a disclosure turns one chevron; a sort arrow turns one arrow.
+**Detect:** `src~ \?\s*<([A-Z]\w*)[^<>]*/>\s*:\s*<([A-Z]\w*)[^<>]*/>` between two different components (P2).
+
+**MOT-14 A dead stop at the edge.** `overscroll-behavior: none` on scrolling content; keyboard or swipe navigation that does nothing at the first or last item.
+*A hard stop feels broken; resistance feels real.*
+**Fix:** keep the platform's elastic overscroll (`overscroll-behavior: contain` stops scroll chaining without killing it); at the ends of keyboard navigation, nudge the list a few pixels and back (`nudge` in `templates/ui/feel.tsx`).
+**Detect:** `src~ overscroll-(x-|y-)?none|overscroll-behavior(-x|-y)?:\s*none` (P2); `judge`: press the next key on the last item.
+
+**MOT-15 Every arrival a fade.** Panels, toasts, new rows and expanding sections all appear by opacity alone, or pop in.
+*Nothing has weight, so nothing reads as arriving.*
+**Fix:** occasional arrivals that matter enter with a wipe from their side (`clip-path` inset to 0 with a short fade, under 300ms, `feel-wipe`); small things keep the fade; what is used all day keeps neither (MOT-11).
+**Detect:** `judge`.
+
+**MOT-16 Everything loud at once.** While someone edits a draft, the list, counters, badges and banners around it stay at full strength; overlays with no dim behind them.
+*If everything is loud, nothing is.*
+**Fix:** stage the focus: dim the rest while the work area is being edited (back on hover), dim behind overlays ([craft.md](craft.md#motion), `feel-focus-host` in `feel.css`).
+**Detect:** `judge`.
+
+**MOT-17 Slow interface motion.** Transitions and animations of 500ms or more on state changes, menus and controls.
+*The interface makes the person wait for it (Doherty threshold, 400ms).*
+**Fix:** the duration tokens in [craft.md](craft.md#motion): press about 120ms, swaps about 200ms, entrances under 300ms.
+**Detect:** `src~ duration-(5|6|7|8|9)\d\d|duration-\d{4}|transition[^;]*\b(0?\.[5-9]\d*s|[1-9]\d*s|[5-9]\d\dms|\d{4,}ms)` (P2); loaders and progress excepted.
+
 ## Data visualisation
 
 **VIZ-1 The KPI wall.** Six to eight equal stat cards, each with an icon, a sparkline and a coloured trend arrow; gauges; donuts.
@@ -593,6 +638,11 @@ Detection conventions:
 *Touch and keyboard users never find them.*
 **Fix:** every action reachable by keyboard focus and visible on touch; hover styles only under `@media (hover: hover) and (pointer: fine)` or a JS hover flag (see [contracts.md](contracts.md#press-and-hover)); no autofocus on touch; replace the iOS tap highlight with your own pressed state.
 **Detect:** `src~ :hover[^{]*\{[^}]*(display|visibility|opacity)` revealing controls without a matching `:focus-within`; `dom:` controls with `opacity: 0` at rest inside rows.
+
+**STA-10 No answer within 400ms (Doherty threshold), or an invented wait.** A press that shows nothing until the server replies seconds later; or `await sleep(800)` before showing a result "so it feels like work".
+*Past 400ms people lose the thread and press again; a fake wait is a lie about the system.*
+**Fix:** show the change at once (optimistic, with rollback); from 400ms with no answer, the pressed control shows it is working in place (`useFeedback` in `templates/ui/feel.tsx`); never an artificial delay.
+**Detect:** `src~ await\s+(sleep|delay|wait)\(\s*\d{3,}|new Promise\(\s*\(?(\w+)\)?\s*=>\s*setTimeout\(\s*\2\s*,\s*\d{3,}` (P2; a retry's back-off is not this tell); `dom:` time from press to first visual change.
 
 ## Dark mode
 

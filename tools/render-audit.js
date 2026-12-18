@@ -118,6 +118,25 @@ function auditPage() {
     for (const el of texts) { if (!visible(el)) continue; const b = el.getBoundingClientRect(); if (b.top < 64 || b.width < 4) continue; l = Math.min(l, b.left); r = Math.max(r, b.right); }
     if (isFinite(l) && l > innerWidth * 0.12 && innerWidth - r > innerWidth * 0.12 && (r - l) < innerWidth * 0.7) add('LAY-12', 'P1', document.body, 'Content sits in a centred column ' + Math.round(r - l) + 'px wide with empty gutters (' + Math.round(l) + 'px and ' + Math.round(innerWidth - r) + 'px): fill the width, left-aligned; cap only reading text');
   }
+  // COL-15: flat and monotonal. Nothing raised (a non-inset shadow) outside the floating layers, and the large regions of the screen within
+  // 8 points of lightness (L*) of each other: nothing tells the eye where to look.
+  {
+    const area = innerWidth * innerHeight, tones = new Set(); let raised = false;
+    const fixedEls = Array.from(document.querySelectorAll('body *')).filter(e => getComputedStyle(e).position === 'fixed');
+    const floating = el => el.closest('[role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [role="status"], [role="alert"], [aria-live], dialog, [popover], [data-slot*="popover"], [data-slot*="menu"]') || fixedEls.some(f => f.contains(el));
+    for (const el of document.querySelectorAll('body, body *')) {
+      if (el.matches('script, style, svg *, input, button, textarea, select') || !visible(el) || floating(el)) continue;
+      const b = el.getBoundingClientRect(), a = Math.max(0, Math.min(b.right, innerWidth) - Math.max(b.left, 0)) * Math.max(0, Math.min(b.bottom, innerHeight) - Math.max(b.top, 0));
+      if (a < area * 0.02) continue;
+      const cs = getComputedStyle(el);
+      if (cs.boxShadow !== 'none' && !/^\s*inset/.test(cs.boxShadow) && cs.boxShadow.split(/,(?![^(]*\))/).some(x => !/inset/.test(x))) raised = true;
+      if (a < area * 0.06) continue;
+      const bg = bgOf(el); if (bg) { const y = lum(bg); tones.add(Math.round(y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y)); } // perceptual lightness L*
+    }
+    const ls = Array.from(tones), span = ls.length ? Math.max(...ls) - Math.min(...ls) : 0;
+    stats.surfaceLightness = ls.sort((x, y) => x - y); stats.raisedSurface = raised;
+    if (!raised && span < 8) add('COL-15', 'P1', document.body, 'The screen is flat: its large regions span ' + span + ' points of lightness (L*) and nothing is raised; give chrome, canvas and the work their own levels (craft.md, Depth and texture)');
+  }
   // Emoji painted as interface.
   for (const el of texts) { if (/\p{Extended_Pictographic}/u.test(el.textContent || '') && visible(el) && !el.closest('textarea, [contenteditable]')) { add('ICN-1', 'P0', el, 'Emoji in the interface'); break; } }
   return { url: location.href, width: innerWidth, theme: document.documentElement.dataset.theme || '', stats, findings: out };

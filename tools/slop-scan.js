@@ -28,6 +28,16 @@ const VENDOR_NAME = /(^|\/)(vendors?|third[_-]party|bower_components)\/|(jquery|
 const vendored = (rel, src) => VENDOR_NAME.test(rel) || /^\s*\/\*[!*][\s\S]{0,400}(@license|\(c\)|copyright|MIT License|v\d+\.\d+\.\d+)/i.test(src.slice(0, 600));
 
 // A file that imports or uses a component kit: the hand-rolled-primitive rules stay quiet there (the kit's own wrappers look hand-rolled).
+// A JSX name that is an icon: it ends in Icon, or the file imports it from an icon library (MOT-13; view switches are not icon swaps).
+const ICON_LIB_RE = /import\s*\{([^}]*)\}\s*from\s*['"](?:lucide-react|lucide-vue-next|lucide-svelte|@tabler\/icons-react|@heroicons\/react[^'"]*|react-icons[^'"]*|@phosphor-icons\/react|@radix-ui\/react-icons)['"]/g;
+const iconCache = new Map();
+function isIcon(name, src) {
+  if (/Icon$/.test(name)) return true;
+  if (!src) return false;
+  let set = iconCache && iconCache.get(src);
+  if (!set) { set = new Set(); ICON_LIB_RE.lastIndex = 0; let m; while ((m = ICON_LIB_RE.exec(src))) m[1].split(',').forEach(x => { const n = x.trim().split(/\s+as\s+/).pop(); if (n) set.add(n); }); if (iconCache) { if (iconCache.size > 200) iconCache.clear(); iconCache.set(src, set); } }
+  return set.has(name);
+}
 const KIT_RE = /\bfrom\s+['"](?:@base-ui\/react|@base-ui-components\/react|radix-ui|@radix-ui\/|react-aria-components|react-aria\b|@react-aria\/|@ark-ui\/|reka-ui|radix-vue|bits-ui|@kobalte\/core|@angular\/aria|@angular\/cdk|@spartan-ng\/|@nuxt\/ui|@awesome\.me\/webawesome|@shoelace-style\/shoelace|@headlessui\/|@mantine\/|@chakra-ui\/|@heroui\/|@nextui-org\/|@zag-js\/|vaul|cmdk|sonner|vue-sonner|svelte-sonner|react-hot-toast|react-toastify|notistack|(?:@|~|\$lib)\/components\/ui\/|(?:\.{1,2}\/)+components\/ui\/)|<(?:wa|sl)-[a-z]|\bwebawesome\b|\bdata-bs-toggle\b/;
 
 // where: 'src' = the whole file text; 'text' = visible strings only (text nodes between tags and string literals).
@@ -82,6 +92,10 @@ const RULES = [
   { id: 'MOT-5', sev: 'P1', where: 'src', re: /easeOutBack|easeInOutBack|easeInBack|\belastic\b|cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/g, test: m => !m[1] || +m[2] > 1 || +m[4] > 1 || +m[2] < 0 || +m[4] < 0, msg: 'Overshoot or bounce easing on UI state', fix: 'ease-out (enter), ease-in (exit), no overshoot' },
   { id: 'MOT-6', sev: 'P1', where: 'src', re: /\bhover:(scale-\d+|-?translate-y-[\w.[\]]+)\b/g, msg: 'Hover lift or scale', fix: 'A background or border change on interactive elements only' },
   { id: 'MOT-7', sev: 'P1', where: 'src', re: /\b(CountUp|NumberTicker|useCountUp)\b/g, msg: 'Count-up numbers', fix: 'Show the number' },
+  { id: 'MOT-13', sev: 'P2', where: 'src', ui: true, re: /\?\s*<([A-Z][\w.]*)\b[^<>]*?\/>\s*:\s*<([A-Z][\w.]*)\b[^<>]*?\/>/g, test: (m, src) => m[1] !== m[2] && isIcon(m[1], src) && isIcon(m[2], src), msg: 'One icon swapped hard for another', fix: 'Crossfade with a blur (both mounted, ~200ms; Swap in templates/ui/feel.tsx); a disclosure turns one chevron' },
+  { id: 'MOT-14', sev: 'P2', where: 'src', re: /\boverscroll-(?:[xy]-)?none\b|overscroll-behavior(?:-[xy])?:\s*none\b/g, msg: 'A dead stop at the scroll edge', fix: 'Keep the elastic overscroll (overscroll-behavior: contain stops chaining); nudge at the ends of keyboard navigation' },
+  { id: 'MOT-17', sev: 'P2', where: 'src', re: /\bduration-(?:[5-9]\d\d|\d{4,})\b|\b(?:transition|animation)(?:-duration)?:[^;}"'`]*?(?<![\w.-])(?:0?\.[5-9]\d*s|[1-9]\d*(?:\.\d+)?s|[5-9]\d\dms|\d{4,}ms)\b[^;}"'`]*/g, test: m => !/infinite|spin|progress|shimmer|skeleton|sweep|marquee/i.test(m[0]), msg: 'Interface motion of 500ms or longer', fix: 'Press ~120ms, swaps ~200ms, entrances under 300ms (Doherty threshold: answer within 400ms)' },
+  { id: 'STA-10', sev: 'P2', where: 'src', re: /await\s+(?:sleep|delay|wait)\(\s*\d{3,}\s*\)|new Promise\(\s*\(?\s*(\w+)\s*\)?\s*=>\s*setTimeout\(\s*\1\s*,\s*\d{3,}\s*\)/g, msg: 'A wait in the code before the answer shows', fix: 'Show the change at once; never an artificial delay (a retry back-off is fine: say so with vibe-ok)' },
   // Data viz
   { id: 'VIZ-3', sev: 'P2', where: 'src', re: /\b(PieChart|DoughnutChart)\b|type:\s*['"](pie|doughnut)['"]|\byAxisID\b|\bsecondaryAxis\b/g, msg: 'Pie/donut or dual axes', fix: 'Bars sorted by value; small multiples instead of two axes' },
   // Dark mode
@@ -177,7 +191,7 @@ function scan(files, cfg, root) {
       if (off.has(r.id) || (allowRe[r.id] || []).some(re => re.test(rel)) || (r.ui && !uiText)) continue;
       if ((r.needs && !r.needs.every(re => re.test(src))) || (r.unless && r.unless.some(re => re.test(src)))) continue;
       const hits = [];
-      if (r.where === 'src') { r.re.lastIndex = 0; let m; while ((m = r.re.exec(src))) { if (!r.test || r.test(m)) hits.push({ at: m.index, match: m[0] }); if (m[0] === '') r.re.lastIndex++; } }
+      if (r.where === 'src') { r.re.lastIndex = 0; let m; while ((m = r.re.exec(src))) { if (!r.test || r.test(m, src)) hits.push({ at: m.index, match: m[0] }); if (m[0] === '') r.re.lastIndex++; } }
       else for (const seg of text) { r.re.lastIndex = 0; let m; while ((m = r.re.exec(seg.s))) { if (!r.test || r.test(m)) hits.push({ at: seg.at + m.index, match: m[0] }); if (m[0] === '') r.re.lastIndex++; } }
       for (const h of hits) {
         const line = lineOf(src, h.at), lt = lines[line - 1] || '';

@@ -148,6 +148,7 @@ instead of 6 and 7:
 | Interface look | `docs/ui/tells.md`, `craft.md` | `slop-scan.js`, `render-audit.js` | `ui-audit`, `ui-review` | `ui-direction`, `deslop` |
 | Interface foundation | `docs/ui/foundations.md` | `inspect.js --survey` | the two questions (step 3) | |
 | Interface parts | `docs/ui/kits.md` | `slop-scan.js` (CMP-16 to CMP-22), `inspect.js` (CMP-23) | `component-contract` | `component-kit` |
+| Interface feel | `docs/ui/craft.md` (Depth and texture, Motion, Interaction laws) | `slop-scan.js` (MOT-13, MOT-14, MOT-17, STA-10), `render-audit.js` (COL-15) | `ui-review` | `deslop` with `templates/ui/feel.*` |
 | Interface behaviour | `docs/ui/contracts.md` | `render-audit.js` (focus, targets) | `component-contract` | `component-contract` |
 | Ship readiness | `docs/ui/gates.md` | `inspect.js` | `ui-review` | as the gate names |
 | Code | `docs/eng/principles.md`, `anti-patterns.md` | `code-scan.js`, project checks | `diff-review`, `blast-radius` | `cut-complexity`, `tdd`, `diagnose` |

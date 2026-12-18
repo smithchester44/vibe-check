@@ -91,7 +91,7 @@ It never:
 | `docs/ui/` | The foundation decision, component kits per stack, the tells catalogue, craft rules, component behaviour contracts, review gates, process |
 | `docs/eng/` | Engineering principles, anti-patterns, guardrails |
 | `tools/` | `inspect.js`, `slop-scan.js`, `code-scan.js`, `render-audit.js` |
-| `templates/` | What gets installed into your repo: `AGENTS.md`, `slopscan.json`, `ci-vibe-check.yml` |
+| `templates/` | What gets installed into your repo: `AGENTS.md`, `slopscan.json`, `ci-vibe-check.yml`; and `ui/feel.css` + `ui/feel.tsx`, the depth, texture and feedback layer an app on a component kit copies in (`docs/ui/kits.md`, "Feel") |
 | `hooks/` | Optional guard against destructive shell commands, with a settings example |
 | `install.sh` | Copy the kit into a project or your user folder |
 

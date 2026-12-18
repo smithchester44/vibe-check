@@ -84,6 +84,8 @@ Report a screen as clean when fewer than about three P0/P1 tells co-occur and ev
 | G29 | F/B | Every interactive element has a visible, instant focus-visible ring at 3:1; nothing removes an outline without a replacement. | CMP-1, MOT-9 |
 | G30 | F/B | Every control has an accessible name (axe `button-name`, `link-name`, `label` pass); decorative SVG hidden. | ICN-7 |
 | G31 | F/B | Hit targets at least 24x24 everywhere and 44x44 on touch for primary controls (visual size may be smaller). | |
+| G55 | F/B | Every action shows a visible change within 400ms; one still waiting past 400ms shows it is working on the control that started it; no artificial waits. | STA-6, STA-10 |
+| G56 | R/J | Each work area's primary action is its largest control and sits beside the object it acts on; at most about five visible actions per toolbar, one primary. | CMP-8, CMP-24, CMP-25 |
 | G32 | R/B | All eight states present on every control type on the screen; controls in a row share height; loading and selection never change size or weight. | CMP-1, CMP-9, CMP-14 |
 | G33 | R/M | No stock effect-library components, fake window chrome or traffic-light dots. | CMP-6, CMP-7 |
 | G34 | R/J | Radius by role, nested radii concentric; one edge language per surface (border or shadow). | CMP-2, CMP-3 |
@@ -114,11 +116,14 @@ Report a screen as clean when fewer than about three P0/P1 tells co-occur and ev
 | G47 | F/M | No `transition: all`; no animation of width, height, top, left, margin or padding. | MOT-2 |
 | G48 | R/M | No decorative loops (pulse, ping, shimmer, float), no bounce or overshoot on state, no per-card hover lift, no count-up figures, no animation on keyboard-initiated or high-frequency actions. | MOT-3 to MOT-7, MOT-11 |
 | G49 | R/B | At most ~4 distinct durations and one easing family on the screen. | MOT-10 |
+| G53 | R/J | Success shows on the element that was pressed (it grows, a ring spreads), never by swapping it out; icons crossfade with a blur; keyboard navigation rubber-bands at its ends; occasional arrivals wipe in; the rest dims while the work area is edited. | MOT-12 to MOT-16 |
+| G54 | R/M | No interface motion of 500ms or longer outside loaders. | MOT-17 |
 
 ## Dark mode (when shipped)
 | # | Tier/Check | Gate | Tells |
 |---|---|---|---|
 | G50 | F/B | Both themes pass G9 and G20; no `filter: invert`; raised surfaces lighter than the canvas in dark. | DRK-1 to DRK-3 |
+| G57 | R/B | At least three surface levels with jobs in every shipped theme (chrome sunk, canvas, the work raised; the open object staged); texture only in the chrome. | COL-15 |
 | G51 | R/B | No hard-coded white or black surfaces or chart colours that disappear in one theme; no flash of the wrong theme on load; browser surfaces themed. | DRK-5, DRK-6 |
 
 ## Process

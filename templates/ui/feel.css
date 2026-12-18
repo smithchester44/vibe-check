@@ -1,0 +1,153 @@
+/*
+ * feel.css: depth, texture and motion for an app on shadcn/ui (any kit that uses its token names: --background, --foreground, --card,
+ * --primary, --accent, --border, --ring). Copy it next to the app's main stylesheet and import it after the kit's tokens. The rules it
+ * carries are in docs/ui/craft.md (Depth and texture; Motion, Feedback that keeps the eye) and docs/ui/tells.md (COL-15, MOT-12 to MOT-17).
+ *
+ * Adapt one thing: the dark-theme selector below (`.dark, [data-theme="dark"]`) to the one the app uses.
+ *
+ * The classes, by job:
+ *   depth    feel-chrome (sidebar, rails: sunk, with a faint texture), feel-frame + feel-panel (the page as a raised panel in a gutter
+ *            of the chrome), feel-canvas (the page behind the work, or a recessed list pane inside a panel), feel-raised (a working
+ *            surface: a list pane, a table block, a card that is the object), feel-stage (the one object being worked on now),
+ *            feel-float (popovers, menus, dialogs, sheets), feel-dim (the backdrop behind an overlay), feel-selected (the open row)
+ *   material feel-solid (a filled primary control: lit top edge, shaded bottom), feel-control (an outlined control: a raised face)
+ *   focus    feel-focus-host + feel-focus-target + feel-focus-work: the target dims while something in the work area is being edited
+ *   motion   feel-swap (icons crossfade with a blur), [data-feel="busy" | "done"] (an action's state on its own button),
+ *            feel-wipe (an entrance with mass), feel-turn (a disclosure chevron that turns instead of swapping)
+ */
+
+:root {
+  /* Motion tokens: three durations, two curves. Nothing on a state change runs longer than --feel-dur-enter. */
+  --feel-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --feel-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --feel-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --feel-dur-press: 120ms;
+  --feel-dur-swap: 200ms;
+  --feel-dur-enter: 280ms;
+  --feel-dur-exit: 160ms;
+  /* The Doherty threshold: an action that has not answered by then shows it is working. Read by feel.tsx. */
+  --feel-doherty: 400ms;
+
+  /* The surface ladder (light): chrome sunk below the canvas, the work raised above it, floating layers highest. Each step is a small
+     lightness step plus, from raised up, a shadow: the eye reads the brightest, most lifted surface first. */
+  --feel-sunken: color-mix(in oklch, var(--background) 92%, var(--foreground));
+  --feel-canvas: color-mix(in oklch, var(--background) 96%, var(--foreground));
+  --feel-raised: var(--card, var(--background));
+  --feel-float: var(--popover, var(--card, var(--background)));
+  --feel-edge: inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --feel-shadow-raised: 0 1px 2px rgb(16 24 24 / 0.05), 0 3px 10px -4px rgb(16 24 24 / 0.07);
+  --feel-shadow-stage: 0 1px 2px rgb(16 24 24 / 0.06), -12px 0 32px -20px rgb(16 24 24 / 0.28), 12px 0 32px -20px rgb(16 24 24 / 0.28), 0 16px 36px -16px rgb(16 24 24 / 0.22);
+  --feel-shadow-float: 0 4px 10px -2px rgb(16 24 24 / 0.08), 0 24px 56px -16px rgb(16 24 24 / 0.26);
+  --feel-shadow-control: 0 1px 1.5px rgb(16 24 24 / 0.07);
+  --feel-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 55%);
+  --feel-solid-edge: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.14);
+  --feel-dim: rgb(14 20 20 / 0.34);
+  --feel-ok: var(--success, oklch(0.6 0.13 155));
+  /* Texture: fine grain for the chrome only, never over content or fixed to the viewport. */
+  --feel-grain-opacity: 0.035;
+  --feel-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Dark: elevation by lightness first (each step up is lighter), a faint lit top edge, and deeper shadows that read on a dark canvas. */
+:root:where(.dark, [data-theme="dark"]) {
+  --feel-sunken: color-mix(in oklch, var(--background) 78%, black);
+  --feel-canvas: var(--background);
+  --feel-raised: color-mix(in oklch, var(--background) 92.5%, white);
+  --feel-float: color-mix(in oklch, var(--background) 88%, white);
+  --feel-edge: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --feel-shadow-raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px -4px rgb(0 0 0 / 0.35);
+  --feel-shadow-stage: 0 1px 2px rgb(0 0 0 / 0.35), -14px 0 36px -18px rgb(0 0 0 / 0.75), 14px 0 36px -18px rgb(0 0 0 / 0.75), 0 18px 44px -14px rgb(0 0 0 / 0.65);
+  --feel-shadow-float: 0 6px 14px -2px rgb(0 0 0 / 0.4), 0 28px 64px -16px rgb(0 0 0 / 0.75);
+  --feel-shadow-control: 0 1px 1.5px rgb(0 0 0 / 0.35);
+  --feel-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 55%);
+  --feel-solid-edge: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.25);
+  --feel-dim: rgb(0 0 0 / 0.5);
+  --feel-grain-opacity: 0.05;
+}
+
+/* ---- Depth ----
+   Each class sets --tw-shadow as well as box-shadow: Tailwind v4 composes its ring utilities (focus rings) with --tw-shadow, so a ring
+   added on focus keeps the surface's shadow instead of replacing it. Harmless without Tailwind. */
+/* The chrome: sunk below the canvas, lit a little from the top, with a fine grain (a layer under its content, never over it). */
+.feel-chrome, .feel-frame {
+  background-color: var(--feel-sunken); position: relative; isolation: isolate;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 45%);
+}
+.feel-chrome::before, .feel-frame::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: var(--feel-grain); opacity: calc(var(--feel-grain-opacity) * 4);
+}
+.feel-canvas { background-color: var(--feel-canvas); }
+/* The page as one raised panel in the chrome's frame (a gutter of the chrome around it): three levels on every page without a card
+   around every section. Inside a panel, feel-canvas is a recessed area (a list pane) and raised blocks flatten. */
+.feel-panel { background-color: var(--feel-raised); --tw-shadow: var(--feel-edge), var(--feel-shadow-raised); box-shadow: var(--tw-shadow); position: relative; isolation: isolate; }
+.feel-raised { background-color: var(--feel-raised); --tw-shadow: var(--feel-edge), var(--feel-shadow-raised); box-shadow: var(--tw-shadow); }
+.feel-stage { background-color: var(--feel-raised); --tw-shadow: var(--feel-edge), var(--feel-shadow-stage); box-shadow: var(--tw-shadow); position: relative; z-index: 1; }
+.feel-float { --tw-shadow: var(--feel-shadow-float); box-shadow: var(--tw-shadow); }
+.feel-dim { background-color: var(--feel-dim); }
+/* A raised block inside a floating layer is already lifted: it flattens (never a card in a card, LAY-2). */
+:where(.feel-float, [role="dialog"], .feel-panel) .feel-raised { background-color: transparent; --tw-shadow: 0 0 #0000; box-shadow: none; }
+.feel-selected { background-color: color-mix(in oklch, var(--accent) 70%, var(--primary) 8%); --tw-shadow: inset 2px 0 0 var(--primary), var(--feel-edge); box-shadow: var(--tw-shadow); }
+
+/* ---- Material ---- */
+.feel-solid { background-image: var(--feel-sheen); --tw-shadow: var(--feel-solid-edge), var(--feel-shadow-control); box-shadow: var(--tw-shadow); }
+.feel-control { background-color: var(--feel-raised); --tw-shadow: var(--feel-edge), var(--feel-shadow-control); box-shadow: var(--tw-shadow); }
+
+/* ---- Stage the focus: dim the rest while something in the work area is being edited (back to full on hover, so it never traps). ---- */
+.feel-focus-target { transition: opacity var(--feel-dur-enter) var(--feel-ease-out), filter var(--feel-dur-enter) var(--feel-ease-out); }
+.feel-focus-host:has(.feel-focus-work :is(textarea, [contenteditable="true"], input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"])):focus) .feel-focus-target:not(:hover, :focus-within) {
+  opacity: 0.5; filter: saturate(0.4);
+}
+
+/* ---- Motion: press, busy, done ---- */
+[data-slot="button"] { transition-property: color, background-color, border-color, box-shadow, opacity, transform; transition-duration: var(--feel-dur-press); transition-timing-function: var(--feel-ease-out); }
+[data-slot="button"]:active:not([aria-haspopup], :disabled) { transform: scale(0.97); }
+
+/* Busy (past --feel-doherty with no answer): a text button keeps its label and shows a live sweep along its foot; an icon button's icon
+   crossfades to a spinner (feel.tsx). A loop is allowed here: it is a live process. */
+[data-feel="busy"] { cursor: progress; position: relative; overflow: hidden; }
+[data-feel="busy"]:not([data-feel-icon])::after {
+  content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 40%; background: currentColor; opacity: 0.45;
+  animation: feel-sweep 900ms linear infinite;
+}
+@keyframes feel-sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+/* Done: the same element grows and a ring spreads from it, so the eye never loses it. Never a different element in its place. */
+[data-feel="done"] { animation: feel-grow 460ms var(--feel-ease-out); }
+@keyframes feel-grow {
+  0% { transform: scale(0.97); box-shadow: 0 0 0 0 color-mix(in oklch, var(--feel-ok) 55%, transparent); }
+  32% { transform: scale(1.07); }
+  100% { transform: scale(1); box-shadow: 0 0 0 9px color-mix(in oklch, var(--feel-ok) 0%, transparent); }
+}
+
+/* Icons crossfade with a blur (a morph), never a hard swap. */
+.feel-swap { display: inline-grid; place-items: center; }
+.feel-swap > * {
+  grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center;
+  transition: opacity var(--feel-dur-swap) var(--feel-ease-out), filter var(--feel-dur-swap) var(--feel-ease-out), transform var(--feel-dur-swap) var(--feel-ease-out);
+}
+.feel-swap > [data-on="false"] { opacity: 0; filter: blur(4px); transform: scale(0.6); pointer-events: none; }
+
+/* A disclosure turns one chevron instead of swapping two. */
+.feel-turn { transition: transform var(--feel-dur-swap) var(--feel-ease-out); }
+[aria-expanded="true"] > .feel-turn, .feel-turn[data-open="true"] { transform: rotate(90deg); }
+
+/* An entrance with mass: a wipe from the side it comes from, for occasional arrivals (a panel, a toast, a new row), never for what is
+   used all day. */
+.feel-wipe { --feel-wipe-from: inset(0 0 100% 0); animation: feel-wipe var(--feel-dur-enter) var(--feel-ease-out) both; }
+.feel-wipe-l { --feel-wipe-from: inset(0 100% 0 0); }
+.feel-wipe-r { --feel-wipe-from: inset(0 0 0 100%); }
+.feel-wipe-b { --feel-wipe-from: inset(100% 0 0 0); }
+@keyframes feel-wipe { from { clip-path: var(--feel-wipe-from); opacity: 0.4; } to { clip-path: inset(0); opacity: 1; } }
+
+/* Reduced motion: keep opacity and colour, drop movement, scale and blur. State still shows. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="button"]:active:not([aria-haspopup], :disabled) { transform: none; }
+  [data-feel="done"] { animation: feel-flash 400ms linear; }
+  @keyframes feel-flash { from { box-shadow: 0 0 0 2px var(--feel-ok); } to { box-shadow: 0 0 0 2px transparent; } }
+  [data-feel="busy"]:not([data-feel-icon])::after { animation: none; width: 100%; opacity: 0.25; }
+  .feel-swap > *, .feel-turn { transition-property: opacity; }
+  .feel-swap > [data-on="false"] { filter: none; transform: none; }
+  .feel-wipe { animation: feel-fade var(--feel-dur-swap) linear both; }
+  @keyframes feel-fade { from { opacity: 0; } to { opacity: 1; } }
+}

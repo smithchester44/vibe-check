@@ -56,6 +56,26 @@ Positive rules for a designed interface. Numbers are starting points; a project'
 - Focus and selection rings are not elevation: they trace the owning shape (a `box-shadow` ring follows the radius), never a shadow tier.
 - Radii by role and concentric when nested (child radius = parent radius minus padding, never larger); one shape character across the system.
 
+## Depth and texture
+
+The ladder above keeps a screen from being noisy. Its opposite failure is the flat screen: canvas, sidebar, list, open item and buttons all on one tone, nothing lit and nothing lifted, so nothing says where to look (tell COL-15). A working app needs at least three surface levels, each with a job, in every theme it ships:
+
+| Level | What sits there | Light | Dark |
+|---|---|---|---|
+| Sunken | chrome: sidebar, rails, the list behind a queue | a step darker than the canvas, a fine grain | darker than the canvas, a fine grain |
+| Canvas | the page behind the work | a hair off white | the theme's background |
+| Raised | the surfaces being worked in: a list pane, a table block, a record | the card colour, a lit top edge, a small two-layer shadow | a step lighter than the canvas, a faint lit top edge, a darker shadow |
+| Stage | the one object being worked on now (the open email, the record in the panel) | raised, with a longer soft shadow | lighter again, a deeper shadow |
+| Float | menus, popovers, dialogs, toasts | the largest shadow | lightest, the deepest shadow |
+
+- Depth points the focus: the brightest, most lifted surface is read first. Spend it on the work, never on decoration or on every card (CMP-3 still holds: one edge language per surface, large shadows only for what floats).
+- Lightness carries the order in dark mode (each step up is lighter), shadows support it; in light mode shadows and the lit edge carry it, the lightness steps support it.
+- Material on controls: a filled primary has a lit top edge, a faintly shaded bottom and a sheen of the same hue (a white-alpha gradient, never a hue-to-hue one); an outlined control has a raised face. Pressed controls sink (scale 0.97).
+- The open row is a surface of its own: an accent tint, a 2px bar on its leading edge, the lit edge. Hover stays one quieter signal.
+- Texture lives in the chrome only: a grain under 5% visible, as a layer below its content, never over content or fixed to the viewport (ICN-6), plus a top-lit tonal gradient. Content surfaces stay clean so text keeps its contrast.
+- Every contrast target is checked on each level, not only the canvas.
+- Reference implementation: [`templates/ui/feel.css`](../../templates/ui/feel.css) (classes `feel-chrome`, `feel-canvas`, `feel-raised`, `feel-stage`, `feel-selected`, `feel-solid`, `feel-control`).
+
 ## Density and alignment
 
 - Density is the design in tools: controls 32 to 40px tall; rows 32 compact, 36 default, 40 to 44 touch.
@@ -123,7 +143,7 @@ Data regions add: loading (a skeleton mirroring the final layout), empty, error,
 ## Dark mode
 
 - A second designed rendering of the same tokens, never an inversion. Canvas 12 to 18% lightness, ink 92 to 96%, hue unchanged, accent chroma down and lightness up a little.
-- Elevation by lightness (raised surfaces lighter than the canvas) and inset hairlines; shadows off or minimal.
+- Elevation by lightness (raised surfaces lighter than the canvas), a faint lit top edge and inset hairlines; shadows deeper than in light mode but supporting, never carrying the order alone ([Depth and texture](#depth-and-texture)).
 - Every contrast target holds in both themes; hairlines checked against raised surfaces, not only the canvas.
 - Optionally reduce body weight slightly (light on dark reads heavier).
 - `color-scheme`, `<meta name="theme-color">`, themed selection, caret and scrollbar, an SVG favicon that follows `prefers-color-scheme`; the theme read before first paint.
@@ -171,6 +191,20 @@ Mechanics:
 - Reduced motion: keep opacity and colour changes, drop movement, scale and position; busy states still read as busy without motion.
 - Anchor-scroll with an offset for sticky headers; restore scroll on Back.
 - Review at 2 to 5x slow motion, and again the next day.
+
+Feedback that keeps the eye (reference: [`templates/ui/feel.tsx`](../../templates/ui/feel.tsx) and `feel.css`):
+- **Confirm success on the element that was pressed.** It grows a little and a ring spreads from it (about 500ms), then settles. Never swap it for another element ("Done" text, a different button, a toast): the eye loses the place (MOT-12). An action that removes its own row needs no flourish; the row leaving is the answer.
+- **Icons crossfade with a blur**, never a hard swap: both stay mounted, the old one fades, blurs and shrinks while the new one sharpens in, about 200ms (MOT-13). A hard swap reads as a glitch; a blur reads as a morph. A disclosure turns one chevron rather than swapping two.
+- **Rubber-band past the edge.** Moving past the first or last item (a key, a swipe, a drag) gives a few pixels and comes back; a scroll container keeps the platform's elastic overscroll (MOT-14). A dead stop feels broken; resistance feels real.
+- **Reveal with mass.** Fades are fine for small things; an occasional arrival that matters (a side panel, a toast, a new row, an expanding section) enters with a wipe from the side it comes from (`clip-path`), with a short fade (MOT-15). Never for what is used all day.
+- **Stage the focus.** One thing loud at a time: while a person edits in the work area, the rest dims (opacity and saturation down, back on hover, never a trap); an overlay dims what is behind it (MOT-16). If everything is loud, nothing is.
+- **Frequency decides how much.** The more often an action is used, the less it animates: keyboard-started actions and actions done dozens of times a day get the state change and nothing else (MOT-11).
+
+## Interaction laws
+
+- **Doherty threshold:** every action answers within 400ms. Show the change at once (optimistic, with rollback, STA-2); when the real answer takes longer, the control that started it shows it is working, in place, from 400ms (a spinner crossfaded into its icon, or a sweep along its foot). Never an artificial wait, and never a spinner flashed for less than that (STA-6, STA-10).
+- **Fitts's law:** time to hit a target grows with distance and shrinks with size. The primary action of a work area is the largest control there and sits next to the thing it acts on (the approve control beside the draft, not across the screen); frequent actions sit close together, destructive ones a little apart; hit areas at least 24x24, 44x44 on touch (CMP-24).
+- **Hick's law:** decision time grows with the number of choices. One primary per area, at most about five visible actions in a toolbar, the rest in an overflow menu; long lists of options get search or grouping (CMP-25).
 
 ## Content and copy
 

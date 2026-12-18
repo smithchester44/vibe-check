@@ -188,6 +188,18 @@ The kit must look like the app, not like the kit's demo site. Set its theme once
 
 ---
 
+## Feel: depth and motion on top of the kit
+
+A kit's defaults are flat on purpose: one tone, no texture, fades. Once the kit's tokens are in, add the feel layer so the app has depth that points the eye and feedback that keeps it ([craft.md](craft.md#depth-and-texture), [craft.md](craft.md#motion)). Copy [`templates/ui/feel.css`](../../templates/ui/feel.css) and [`templates/ui/feel.tsx`](../../templates/ui/feel.tsx), set the dark selector at the top of `feel.css` to the app's, import the CSS after the kit's tokens, then wire it in once, in the shared components, never page by page:
+
+1. **Button** (`components/ui/button.tsx`): call `useFeedback({ quiet, confirm })` and pass `onClick` through its `wrap`; set `data-feel` and `aria-busy` from its state; an icon-sized button wraps its children in `<Swap>` with a spinner and a check. Give the filled variant `feel-solid` and the outlined one `feel-control`; replace the kit's 1px press translate with the scale in `feel.css`. Add `quiet` (no flourish: approve, next, keyboard-driven actions) and `confirm` (a sync action whose result is otherwise invisible: copy, save in place) props.
+2. **Call sites:** a handler that does async work returns its promise (`onClick={() => save()}`, not `onClick={() => void save()}`), so the button can show busy and done. A button that already shows its own spinner keeps its handler as it is.
+3. **Sheet and drawer:** add `clip-path` to the popup's transition and start it from the side it enters (`inset(0 0 0 100%)` for a right sheet) with `clip-path: inset(0)` at rest; exit by fading only. Use `--feel-shadow-float` for the popup and `--feel-dim` for the backdrop. Popovers, menus and dialogs take `--feel-shadow-float` and the float surface.
+4. **Layout:** the sidebar is `feel-chrome`, the page `feel-canvas`, list panes and table blocks `feel-raised`, the open object `feel-stage`, the open row `feel-selected`. A list-and-detail view is a `feel-focus-host` with the list as `feel-focus-target` and the detail as `feel-focus-work`.
+5. **Icons that change:** `<Swap>` for every conditional icon (copy and copied, sort direction, play and pause); a disclosure is one chevron with `feel-turn`.
+6. **Keyboard navigation:** call `nudge(listElement, dir)` when j, k or an arrow key is pressed at the first or last item.
+7. **Check it** in both themes at 2x slow motion (DevTools, Animations), with reduced motion on, and with `tools/render-audit.js` (COL-15).
+
 ## Migration method
 
 The aim is the same app with better parts: same features, same behaviour, same words, same page structure. Each step is small enough to review and revert.
