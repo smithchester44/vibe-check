@@ -42,6 +42,7 @@ Before it inspects anything, the agent asks you two questions in one message, wi
 - **Notion:** calm and document-like, lots of white space, gentle type.
 - **Vercel:** black and white, sharp, technical.
 - **Apple (iOS):** soft, rounded and friendly, large touch targets.
+- **neu:** soft and tactile, buttons that look moulded from the page and sink when pressed. React only; it brings its own component kit ([neu](https://neu.beyondtheinnovation.com)) and suits screens with few controls.
 - Or any product you like.
 
 It recommends the reference that fits what your app is (a queue of work suits Linear, tables of records suit Attio, numbers and billing suit Stripe, writing suits Notion). The look borrows the feel, never the logo or brand colours. Both answers go at the top of the report and into `DESIGN.md`. Full option text: [docs/ui/foundations.md](docs/ui/foundations.md).

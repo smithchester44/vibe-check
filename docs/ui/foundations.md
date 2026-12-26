@@ -21,6 +21,7 @@ The person needs no design or engineering background to answer. Each option says
 |---|---|
 | React (or Next.js) with shadcn on **Radix** | "Stay on the current stack": keep shadcn on Radix and move a component to Base UI only when it is touched. |
 | React or Next.js with no kit, or with hand-rolled components beside a kit | "Adopt shadcn/ui on Base UI in place" (option A, React wording). |
+| React already on **neu** | "Stay on the current stack": keep neu; the work is removing the hand-rolled copies beside it. |
 | React with another full kit (Mantine, Chakra, HeroUI, React Aria) | "Stay on the current stack" with that kit; the work is removing the hand-rolled copies beside it. |
 | Anything else with an interface (Vue, Svelte, Angular, Solid, no framework, server-rendered pages) | "Rebuild in React with shadcn/ui on Base UI" (option A). Say plainly in option B what staying would cost and give. |
 | No interface | Skip the question. |
@@ -82,6 +83,8 @@ A reference product gives a person with no design vocabulary a way to say what t
 
 Offer four: the recommended one first, then the three nearest. Always allow "Something else: name a product you like".
 
+**neu** is the one look that brings its own component kit, so it is only for React apps and apps being rebuilt in React. Make it one of the four when the app is roomy with few controls (settings, a player, a timer, a device panel, a small consumer app); for any other React app, mention it in one line under the question. Never offer it as the recommended choice for tables, queues or long forms.
+
 ### The options and how each will look
 
 | Reference | Plain-words description for the question | What it means in tokens (starting points for `ui-direction`, not measurements of the product) |
@@ -92,7 +95,10 @@ Offer four: the recommended one first, then the three nearest. Always allow "Som
 | **Notion** | Calm and document-like: lots of white space, gentle type, content first, controls appear when you need them. | Low density: wide margins, a readable measure (about 65-75 characters), body 15-16px with relaxed line height; radius 4-6px; warm, slightly tinted neutrals; almost no borders or shadows, separation by space; controls revealed on hover or focus; slow, soft motion only where it helps. |
 | **Vercel** | Black and white, sharp and technical: high contrast, thin lines, monospace for code and figures, very little colour. | Medium density; radius 0-6px; a geometric sans plus a monospace for code, IDs and numbers; near-black and near-white with a grey ramp, colour only for state; 1px borders throughout, no soft shadows; both themes designed. |
 | **Apple (iOS)** | Soft, rounded and friendly: large touch targets, clear headings, grouped lists, gentle animation. | Low density: controls and rows at least 44px; radius 10-14px on surfaces and controls; system font stack, large titles; light surfaces with grouped insets, soft layered shadows on sheets; a single tint colour; spring-like but quick motion, reduced-motion respected. |
+| **neu** (soft and tactile) | Controls look moulded out of the page: buttons are softly raised and sink when you press them, fields are pressed in. Calm, physical and a little playful; best with few things on screen. It uses its own component kit, and a crowded screen gets muddy. | Low density: controls at least 40px, wide gaps so shadows never touch; radius 12-16px; one mid-light tinted surface, with the accent kept for the primary action; edges by paired light and dark shadows from one light angle, plus a real border on fields; press is the main motion. Kit, tokens and gate notes: [kits.md](kits.md#neu-the-soft-tactile-option-for-react). |
 | **Something else** | The person names a product. | Describe its traits in the same seven terms (density, spacing, radius, type, colour, edges, motion) and confirm them with the person in one line before writing `DESIGN.md`. |
+
+**If the answer is neu,** it also settles the kit half of Question 1: under A, the app adopts neu (shadcn on Radix) instead of shadcn on Base UI, and the Foundation line says so. If the person chose to stay on a stack that is not React, or "layouts only", neu cannot be used: say so and ask for another look. If the app is already on Base UI, say that neu means moving its overlays to Radix, and confirm before recording it.
 
 ## How the answers are recorded
 

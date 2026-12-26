@@ -1,6 +1,6 @@
 ---
 name: component-kit
-description: 'Replace hand-rolled interface components (home-made dialogs, menus, tooltips, tabs, selects, toasts, switches, date pickers) with a standard component kit for the stack, such as shadcn/ui on Base UI for React, shadcn-vue, shadcn-svelte, Web Awesome or native HTML, themed to the app''s tokens, one primitive type at a time. Use for "component kit", "Base UI", "shadcn", "replace custom components", "standardise the UI", "use a UI library", "stop hand-rolling modals", or the Kit pass of a vibe-check.'
+description: 'Replace hand-rolled interface components (home-made dialogs, menus, tooltips, tabs, selects, toasts, switches, date pickers) with a standard component kit for the stack, such as shadcn/ui on Base UI for React, shadcn-vue, shadcn-svelte, Web Awesome or native HTML, themed to the app''s tokens, one primitive type at a time. Use for "component kit", "Base UI", "shadcn", "replace custom components", "standardise the UI", "use a UI library", "neu", "neumorphic", "stop hand-rolling modals", or the Kit pass of a vibe-check.'
 ---
 
 # component-kit
@@ -24,6 +24,7 @@ Swap the app's hand-made interactive pieces for one standard kit, keeping every 
    |---|---|
    | React or Next.js, shadcn on Base UI | follow `docs/ui/kits.md`, "Installing shadcn/ui on Base UI without surprises" (Tailwind 4 and the `@/` alias first; `init -b base -t vite -p <preset> -y`; `add -y -o <components>`; then clean what it generates) |
    | React, keep shadcn on Radix | nothing to install; `npx shadcn@latest add <component>` stays on Radix; move a component to Base UI only when you touch it |
+   | React, neu (soft, tactile; on Radix) | follow `docs/ui/kits.md`, "neu: the soft, tactile option for React" (`init -b radix`, then the theme and each component by address; then its theme block and gate fixes) |
    | React Aria | `npm i react-aria-components` |
    | Vue, shadcn-vue on Reka UI | `npx shadcn-vue@latest init`, then `npx shadcn-vue@latest add <components>` |
    | Nuxt UI | `npx nuxi module add ui` |
@@ -33,7 +34,7 @@ Swap the app's hand-made interactive pieces for one standard kit, keeping every 
    | No framework, native plus Web Awesome | the pinned `<link>` and `<script type="module">` from `kits.md`, or a vendored bundle of only the components used |
    | Rebuild in React (from another stack) | first `plan-change`: page order, the preview switch (a route prefix or a flag, so old and new pages run side by side), the parity check per page. Then set up React with Vite (or Next.js when the app needs server rendering), `npx shadcn@latest init`, and the app's tokens. One page per change; the old page is deleted when its replacement ships. |
 
-4. **Theme it from the tokens, before any swap.** Map the kit's theme variables to the app's tokens (`kits.md`, "Theming"): shadcn's `--background`, `--primary`, `--radius` and the rest; Web Awesome's `--wa-*` and `::part`; headless kits use the app's own classes and the kit's state attributes. Use `DESIGN.md` from `ui-direction` (which takes the reference product from the foundation decision); with no `DESIGN.md`, run `ui-direction` first. Light and dark both. Commit: `vibe-check: kit tokens`.
+4. **Theme it from the tokens, before any swap.** Map the kit's theme variables to the app's tokens (`kits.md`, "Theming"): shadcn's `--background`, `--primary`, `--radius` and the rest; neu's `--neu-surface` and shape tokens; Web Awesome's `--wa-*` and `::part`; headless kits use the app's own classes and the kit's state attributes. Use `DESIGN.md` from `ui-direction` (which takes the reference product from the foundation decision); with no `DESIGN.md`, run `ui-direction` first. Light and dark both. Commit: `vibe-check: kit tokens`.
 5. **Swap one primitive type at a time, in this order:** buttons and inputs; dialogs and sheets; menus and popovers; tooltips; tabs and segmented controls; selects and comboboxes; toasts; switches and checkboxes; date pickers. For each type:
    - move every instance of the type in one change, through the app's existing call site where there is one (`openModal`, `toast`, `ask` keep their names; their insides change);
    - keep behaviour, copy and structure; note in the commit any behaviour the kit changes on purpose (focus trap, scroll lock, close on select, portal) and accept it only when it matches `contracts.md`;

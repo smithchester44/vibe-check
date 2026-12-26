@@ -56,6 +56,8 @@ function kitSurvey(root, deps, uiFiles, hasUi, componentsJson) {
     : uiFiles.some(f => /\.[jt]sx$/.test(f)) ? 'React' : uiFiles.some(f => /\.vue$/.test(f)) ? 'Vue' : uiFiles.some(f => /\.svelte$/.test(f)) ? 'Svelte' : hasUi ? 'no framework' : 'none'; // no manifest: go by file types
   const kits = [];
   for (const [pkg, name] of KITS) if ((pkg.endsWith('/') ? Object.keys(deps).some(k => k.startsWith(pkg)) : d(pkg)) && !kits.includes(name)) kits.push(name);
+  // neu is copied in by the shadcn CLI and has no package of its own: its folder is the only sign of it.
+  if (uiFiles.some(f => /[\\/]ui[\\/]neu[\\/]/.test(f))) kits.push('neu');
   for (const f of uiFiles) {
     if (!/\.html?$/i.test(f)) continue;
     let t = ''; try { t = fs.readFileSync(f, 'utf8'); } catch (e) { continue; } // unreadable file: nothing to learn from it
@@ -79,6 +81,7 @@ function kitSurvey(root, deps, uiFiles, hasUi, componentsJson) {
   const full = kits.filter(k => /^(Base UI|React Aria|Mantine|Chakra UI|HeroUI|Ark UI)$/.test(k));
   let foundation;
   if (stack === 'none') foundation = { option: '-', text: 'no interface: skip both questions' };
+  else if (react && kits.includes('neu')) foundation = { option: 'B', text: 'stay on neu (shadcn on Radix); replace the hand-rolled copies beside it' };
   else if (react && shadcn && shadcn.flavour === 'Radix') foundation = { option: 'B', text: 'stay on shadcn with Radix; move a component to Base UI only when it is touched' };
   else if (react && full.length) foundation = { option: 'B', text: 'stay on ' + full[0] + '; replace the hand-rolled copies beside it' };
   else if (react) foundation = { option: 'A', text: 'adopt shadcn/ui on Base UI in place' };

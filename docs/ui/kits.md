@@ -9,6 +9,7 @@ Versions and dates are as of December 2026. Kits move fast: check the release pa
 Contents:
 
 - [Choosing the kit](#choosing-the-kit)
+- [neu: the soft, tactile option for React](#neu-the-soft-tactile-option-for-react)
 - [Do not adopt](#do-not-adopt)
 - [No framework, no build step](#no-framework-no-build-step)
 - [Mapping hand-rolled patterns to kit components](#mapping-hand-rolled-patterns-to-kit-components)
@@ -24,7 +25,7 @@ One kit per app. Pick by the stack the app runs on (or, after the foundation dec
 
 | Stack | Default | Choose something else when | Install |
 |---|---|---|---|
-| **React or Next.js** | **shadcn/ui on Base UI.** Base UI (MIT, by the MUI team, stable since 1.0 in December 2025) is the behaviour layer; shadcn/ui copies styled components into your repo, so you own and theme them. Since July 2026 `shadcn init` uses Base UI by default. | The app already runs shadcn on **Radix**: keep Radix (it is not deprecated; every shadcn component ships in both flavours) and move a component to Base UI only when you touch it. Accessibility, internationalisation or date and time fields dominate the product: **React Aria Components** (Adobe, Apache-2.0), which has the strongest screen-reader and locale record and the most complete date pickers. No Tailwind and you want a batteries-included styled kit: **Mantine**. | `npx shadcn@latest init`, then `npx shadcn@latest add dialog popover dropdown-menu tooltip tabs select combobox sonner switch checkbox accordion calendar` (`init -b radix` keeps Radix). React Aria: `npm i react-aria-components`. |
+| **React or Next.js** | **shadcn/ui on Base UI.** Base UI (MIT, by the MUI team, stable since 1.0 in December 2025) is the behaviour layer; shadcn/ui copies styled components into your repo, so you own and theme them. Since July 2026 `shadcn init` uses Base UI by default. | The app already runs shadcn on **Radix**: keep Radix (it is not deprecated; every shadcn component ships in both flavours) and move a component to Base UI only when you touch it. Accessibility, internationalisation or date and time fields dominate the product: **React Aria Components** (Adobe, Apache-2.0), which has the strongest screen-reader and locale record and the most complete date pickers. No Tailwind and you want a batteries-included styled kit: **Mantine**. The person wants a soft, tactile look: **neu** (shadcn on Radix), [below](#neu-the-soft-tactile-option-for-react). | `npx shadcn@latest init`, then `npx shadcn@latest add dialog popover dropdown-menu tooltip tabs select combobox sonner switch checkbox accordion calendar` (`init -b radix` keeps Radix). React Aria: `npm i react-aria-components`. |
 | **Vue 3** | **shadcn-vue on Reka UI** (Reka UI was Radix Vue; MIT; has calendar, date picker, toast and combobox). Same copy-in model as shadcn. | You need widgets Reka lacks (colour picker, tour, file upload): **Ark UI for Vue**. | `npx shadcn-vue@latest init`, then `npx shadcn-vue@latest add ...` |
 | **Nuxt** | **Nuxt UI v4** (Reka UI plus Tailwind; MIT; every component free since v4). | You prefer owning the component code: shadcn-vue. | `npx nuxi module add ui` |
 | **Svelte 5 or SvelteKit** | **shadcn-svelte on Bits UI** (MIT; date picker, range picker, combobox and command palette included; toasts come from svelte-sonner). | Exotic widgets: **Ark UI for Svelte**. | `npx shadcn-svelte@latest init`, then `npx shadcn-svelte@latest add ...` |
@@ -53,6 +54,62 @@ Found by running it unattended on real apps (December 2026). Do these in order a
    - `chart.tsx` injects its colour config with `dangerouslySetInnerHTML` (code-scan ENG-X2): static, never data; mark that line `vibe-ok: ENG-X2 ...` with the reason.
 6. **Token names:** shadcn's theme uses `--background`, `--foreground`, `--primary`, `--muted`, `--accent`, `--border`, `--ring`, `--radius` and friends. When the kit comes in, those names win: map the app's own tokens (and DESIGN.md's) onto them, and rename any app token of the same name that means something else (an app `--accent` that is a brand orange becomes `--brand`).
 7. If the page shares a document with an older stylesheet that is not in a cascade layer (a partial migration), import Tailwind with `important` or put the old CSS in a layer; layered utilities lose to unlayered CSS.
+
+## neu: the soft, tactile option for React
+
+[neu](https://neu.beyondtheinnovation.com) (MIT, by Beyond The Innovation) is a shadcn registry of about 50 neumorphic components: buttons, fields and panels moulded from the page's own surface, raised when idle and sunk when pressed, selected or editable. The components keep shadcn's names and props and sit on **Radix**; what changes is the surface. Every shadow, face, text colour and focus ring is worked out from one colour, `--neu-surface`.
+
+**When.** The person picked it, or asked for soft, tactile or neumorphic, and the app is React or being rebuilt in it. It suits roomy screens with few controls: settings, players, timers, calculators, device and smart-home panels, small consumer apps. It does not suit dense tables, queues or long forms, where every raised row competes; say so and recommend the default. There is no version for other frameworks.
+
+**It is the app's one kit.** Set shadcn up on Radix, not Base UI, and do not mix the two. An app already on Base UI would have to move every overlay to Radix first: tell the person that before they choose. Use the plain shadcn Radix component only for a piece neu lacks (chart, for example).
+
+### Install
+
+1. Needs React, Tailwind 4 and the shadcn CLI: steps 1 to 4 of the section above, with `init -b radix` in place of `-b base`.
+2. The theme, then the components you use, by address (there is no install-everything item):
+
+   ```sh
+   npx shadcn@latest add -y -o https://neu.beyondtheinnovation.com/r/neu-theme.json
+   npx shadcn@latest add -y -o https://neu.beyondtheinnovation.com/r/neu-button.json https://neu.beyondtheinnovation.com/r/neu-dialog.json
+   ```
+
+   They land in `components/ui/neu/`, imported as `@/components/ui/neu/button`. Combobox, date picker and data table are recipes, not components: `neu-combobox-demo`, `neu-date-picker-demo`, `neu-data-table-demo`.
+3. It is a third party's code from an address with no version in it: read the diff before committing, and put the date fetched in the commit message.
+4. Put `neu-ground` on the page's root element so the page and its controls share one surface.
+5. Never put `shadow-*`, `ring-*` or `transition-*` utilities on a neu element: depth, focus and press are its own.
+
+### Theme
+
+neu does not read shadcn's variables, so point it at them once, unlayered, after its theme:
+
+```css
+:root {
+  --neu-surface: var(--background);   /* a mid-light tint: on pure white the light shadow has nowhere to go */
+  --neu-radius: var(--radius);
+  --neu-distance: 6px;                /* the default 12px / 24px is showroom depth */
+  --neu-blur: 12px;
+}
+.dark { --neu-surface: var(--background); }
+```
+
+- The stock surface, `oklch(0.92 0.005 250)`, left as it is counts as an untouched default (COL-3).
+- Set these on `:root`, not on a wrapper: dialogs, menus and tooltips render in a portal outside the wrapper and would miss them.
+- Shape: `--neu-light-angle`, `--neu-shade` (strength), `--neu-face` (curve). Keep one light angle for the whole app.
+
+### Where it meets vibe-check's gates
+
+Neumorphism's known fault is controls that melt into the page. neu solves its text colours for contrast (7.2:1, muted 4.6:1), but its resting buttons and cards have no border in normal contrast mode. Do these with the theme, then measure:
+
+| Gate | What to do |
+|---|---|
+| G9 field edges at 3:1 (floor, no waiver) | `.neu-field { border-color: var(--neu-text-muted); }`, unlayered. Same for the unchecked checkbox, radio and switch if their edge measures under 3:1. |
+| G25, G11 one obvious first action | The default button is the page's own colour. Give the one primary action the accent: `style={{ '--neu-surface': 'var(--primary)' }}`, wrapped once as a variant in `button.tsx`; its text colour follows. |
+| G50 raised lighter than the canvas in dark (floor) | Raised cards share the canvas colour, so set a `--neu-surface` a few points lighter on them under `.dark`. |
+| G57, COL-15 three surface levels | One surface everywhere is one level. Give the sidebar a slightly darker `--neu-surface` and leave the canvas flat. |
+| G21, CMP-3 no card in a card | Depth goes on controls and one level of panel. Rows, table cells and text blocks stay flat. |
+| Browser floor | Chrome 119, Safari 16.4, Firefox 128. Older browsers lose the shadows, so check who uses the app. |
+
+With the feel layer below, keep its feedback (`useFeedback`, `Swap`, `nudge`) and leave out its surfaces (`feel-raised`, `feel-stage`, `feel-solid`, `feel-control`) on neu elements. Delete the two `[data-slot="button"]` press rules from the app's copy of `feel.css`: neu's buttons already sink, and those rules would override it.
 
 ## Do not adopt
 

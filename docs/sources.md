@@ -48,6 +48,7 @@ Recommended in [ui/kits.md](ui/kits.md) and [ui/foundations.md](ui/foundations.m
 | [Base UI](https://base-ui.com) (mui/base-ui) | MIT | The default React behaviour layer (stable since 1.0, December 2025). |
 | [shadcn/ui](https://ui.shadcn.com) | MIT | The default styled layer for React; Base UI by default since July 2026, Radix still supported. |
 | [Radix Primitives](https://www.radix-ui.com/primitives) | MIT | Kept for apps already on shadcn with Radix. |
+| [neu](https://neu.beyondtheinnovation.com) (Beyond The Innovation) | MIT per its site | The soft, tactile React option, on shadcn and Radix. Facts from its docs and registry files, December 2026. |
 | [React Aria Components](https://react-aria.adobe.com) (adobe/react-spectrum) | Apache-2.0 | The React choice when accessibility, internationalisation or date fields dominate. |
 | [Ark UI](https://ark-ui.com) and [Zag.js](https://zagjs.com) | MIT | One behaviour across React, Vue, Svelte, Solid and plain JavaScript. |
 | [Reka UI](https://reka-ui.com) and [shadcn-vue](https://www.shadcn-vue.com) | MIT | Vue. |

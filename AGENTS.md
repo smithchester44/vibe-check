@@ -51,7 +51,8 @@ README, manifest files, existing AGENTS.md / CLAUDE.md / DESIGN.md / token files
   with its own kit (name it from `$KIT/docs/ui/kits.md`); C. Entirely new stack; D. Layouts only for
   now. An app already on shadcn with Radix is recommended B (stay on Radix).
 - Question 2 options: four reference products (Linear, Attio, Stripe dashboard, Notion, Vercel,
-  Apple), the one that fits what the app is first, plus the person's own.
+  Apple; or neu, a soft, tactile look with its own React kit), the one that fits what the app is first,
+  plus the person's own.
 - One or two plain sentences per option: what changes, effort and risk, how it will look and feel.
   Use the agent's multiple-choice question tool if it has one, else a numbered list.
 - No interface: skip both and say so. Told "fix everything, don't ask": take the recommended

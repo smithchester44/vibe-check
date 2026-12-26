@@ -31,6 +31,9 @@ inspect(F('slop'));
 if (/## Foundation decision\n\n\| Interface foundation \| A \|/.test(fs.readFileSync(md, 'utf8'))) console.log('ok   inspect keeps the foundation decision'); else { fails++; console.log('FAIL inspect dropped the foundation decision'); }
 const survey = JSON.parse(inspect(F('clean'), ['--survey']));
 if (survey.kit && !fs.existsSync(path.join(TMP, 'out-clean'))) console.log('ok   inspect --survey writes nothing'); else { fails++; console.log('FAIL inspect --survey'); }
+// neu installs into components/ui/neu/ and has no package of its own: an app on it stays on it, not moved to Base UI.
+const neu = JSON.parse(inspect(F('neu'), ['--survey'])).kit;
+if (neu.kits.includes('neu') && neu.foundation.option === 'B' && /stay on neu/.test(neu.foundation.text)) console.log('ok   inspect keeps an app on neu'); else { fails++; console.log('FAIL inspect neu: ' + JSON.stringify(neu)); }
 const { auditPage } = require('../tools/render-audit.js');
 if (typeof auditPage === 'function' && /LAY-1/.test(auditPage.toString())) console.log('ok   render-audit loads'); else { fails++; console.log('FAIL render-audit'); }
 console.log(fails ? '\n' + fails + ' failed' : '\nAll scanner tests passed.');
