@@ -1,6 +1,6 @@
 # Review gates
 
-A pass/fail audit for a finished screen. Run at 1440, 1280, 1024 and 390 wide (plus 768, and 1920 for capped layouts), in every theme that ships.
+A pass/fail audit for a finished screen. Run at 1440, 1280, 1024 and 390 wide (plus 768, 320, and 1920 for capped layouts), in every theme that ships.
 
 ## Tiers and checks
 
@@ -118,6 +118,18 @@ Report a screen as clean when fewer than about three P0/P1 tells co-occur and ev
 | G49 | R/B | At most ~4 distinct durations and one easing family on the screen. | MOT-10 |
 | G53 | R/J | Success shows on the element that was pressed (it grows, a ring spreads), never by swapping it out; icons crossfade with a blur; keyboard navigation rubber-bands at its ends; occasional arrivals wipe in; the rest dims while the work area is edited. | MOT-12 to MOT-16 |
 | G54 | R/M | No interface motion of 500ms or longer outside loaders. | MOT-17 |
+
+## Phones
+Rules and reasons: [mobile.md](mobile.md). At 390x844 and 320 wide, with touch on.
+
+| # | Tier/Check | Gate | Tells |
+|---|---|---|---|
+| G58 | F/B | Text fields are at least 16px on touch, zoom is never blocked, and nothing takes focus by itself. | MOB-2, MOB-3 |
+| G59 | R/B | Fixed and sticky bars together take at most a quarter of a phone screen (a third at 320 wide); app shells use `dvh`, not `100vh`. | MOB-4, MOB-5 |
+| G60 | R/J | The first screen shows the work: real content starts in the top third, and the main action is in reach of a thumb. | MOB-6 |
+| G61 | R/J | Parts changed shape, not just width: one pane at a time, filters behind one button, dialogs and menus as sheets, a question and its answer on one screen. Nothing important was dropped. | MOB-6 |
+| G62 | F/J | The main job was done by tapping, in a browser with touch on: no control under another element, Back returns to the same place, no field or button behind the keyboard. | |
+| G63 | R/B | Headings keep their order at 390: no lower heading is larger than the one above it. | MOB-7 |
 
 ## Dark mode (when shipped)
 | # | Tier/Check | Gate | Tells |

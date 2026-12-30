@@ -16,13 +16,15 @@
  * translucent layers composited), text under 12px, targets under 24px, controls without a name, images without alt, uppercase tracked small
  * labels, monospace on non-code text, figures without tabular numerals, fonts declared but not loaded, how many sizes/weights/families/
  * text colours, nested framed boxes (card in a card), focus with no visible ring, primary fills per region.
+ * Widths under 600 open as a phone (touch on, 844 tall, 568 at 320 and under) and add the MOB checks (docs/ui/mobile.md): targets under
+ * 44px, fields under 16px, zoom blocked, focus taken on load, bare 100vh, how much of the screen fixed bars take, page length, heading order.
  */
 'use strict';
 const path = require('path');
 
 /* The audit itself: runs in the page, returns { findings, stats }. Kept dependency-free so it can be pasted into a console. */
 function auditPage() {
-  const out = [], stats = {};
+  const out = [], stats = {}, openedOn = document.activeElement; // before the focus check moves it
   const add = (id, sev, el, msg, extra) => { if (out.length > 400) return; out.push({ id, sev, el: describe(el), msg: msg + (extra ? ' ' + extra : '') }); };
   function describe(el) {
     if (!el || !el.tagName) return '';
@@ -90,6 +92,38 @@ function auditPage() {
     if (!name) add('ICN-7', 'P0', el, 'Control with no accessible name');
     const r = el.getBoundingClientRect(), inline = /^inline$/.test(getComputedStyle(el).display) && !!(el.parentElement && (el.parentElement.innerText || '').trim().length > (el.innerText || '').trim().length); // a link in running text is exempt (WCAG 2.5.8)
     if (!inline && (r.width < 24 || r.height < 24) && !/^(checkbox|radio)$/.test(el.type)) add('CMP-9', 'P1', el, 'Target ' + Math.round(r.width) + 'x' + Math.round(r.height) + 'px, under 24x24');
+  }
+  // Phones: only where a finger is the pointer, on a screen narrow enough to be one (docs/ui/mobile.md). Before the focus check: focusing a field may put bars away.
+  if (document.documentElement.clientWidth < 600 && matchMedia('(pointer: coarse)').matches) {
+    const tall = document.documentElement.clientHeight, wide = document.documentElement.clientWidth, px = v => parseFloat(v) || 0;
+    const inText = el => /^inline/.test(getComputedStyle(el).display) && !!el.parentElement && [...el.parentElement.childNodes].some(n => n.nodeType === 3 && /\w{2}/.test(n.nodeValue)); // a link in a sentence is exempt
+    // What a finger can hit: the box, or a positioned pseudo-element that makes it bigger. A label counts for the box or field it names.
+    const hit = el => {
+      const boxes = [el, el.closest('label'), el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]')].filter(Boolean).map(e => e.getBoundingClientRect()).map(r => [r.width, r.height]);
+      for (const p of ['::before', '::after']) { const cs = getComputedStyle(el, p); if (cs.content !== 'none' && cs.position === 'absolute') boxes.push([px(cs.width), px(cs.height)]); }
+      return boxes.find(b => b[0] >= 43.5 && b[1] >= 43.5) || boxes[0];
+    };
+    let small = 0;
+    for (const el of controls) { if (inText(el)) continue; const b = hit(el); if (b[0] < 43.5 || b[1] < 43.5) { small++; add('MOB-1', 'P1', el, 'Touch target ' + Math.round(b[0]) + 'x' + Math.round(b[1]) + 'px, under 44x44'); } }
+    const typed = 'textarea, select, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"])';
+    for (const el of document.querySelectorAll(typed)) { const fs = px(getComputedStyle(el).fontSize); if (visible(el) && fs < 16) add('MOB-2', 'P1', el, 'Field text ' + fs + 'px: iOS zooms the page when it is under 16px'); }
+    const meta = document.querySelector('meta[name="viewport"]'), says = meta ? meta.content : '';
+    if (!meta) add('MOB-3', 'P0', document.documentElement, 'No viewport tag: a phone shows the desktop page, shrunk');
+    else if (/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*(0|1)(\.\d+)?\s*(,|$)/i.test(says)) add('MOB-3', 'P0', document.documentElement, 'Zoom is blocked by the viewport tag');
+    if (openedOn && openedOn.matches(typed)) add('MOB-3', 'P1', openedOn, 'A field takes focus as the screen opens, so the keyboard covers it');
+    // A later dvh or svh line replaces 100vh in the parsed rule, so what is left is bare.
+    const rules = list => { for (const r of list) { if (r.cssRules && r.cssRules.length && !(r.media && !matchMedia(r.media.mediaText).matches)) rules(r.cssRules); if (!r.style || !r.selectorText) continue; for (const k of ['height', 'minHeight']) if (/^100vh$/.test(r.style[k])) { let el; try { el = [...document.querySelectorAll(r.selectorText)].find(visible); } catch (e) { continue; } if (el) add('MOB-4', 'P1', el, 'Bare 100vh is taller than the screen while the browser bar shows: use dvh or svh'); } } };
+    for (const s of document.styleSheets) { let list; try { list = s.cssRules; } catch (e) { continue; } rules(list); } // another site's stylesheet cannot be read
+    // Rows of the screen covered by bars that stay put. Whole-screen layers are not bars.
+    const covered = new Set();
+    for (const el of document.querySelectorAll('body *')) { const cs = getComputedStyle(el); if (!/^(fixed|sticky)$/.test(cs.position) || !visible(el) || cs.pointerEvents === 'none' || el.closest('[role="dialog"], dialog, [popover]')) continue; const r = el.getBoundingClientRect(); if (r.width < wide * 0.6 || r.height > tall * 0.7 || (cs.position === 'sticky' && r.top > 1 && r.bottom < tall - 1)) continue; for (let y = Math.max(0, Math.floor(r.top)); y < Math.min(tall, r.bottom); y++) covered.add(y); }
+    const share = covered.size / tall; if (share > (wide < 360 ? 0.34 : 0.25)) add('MOB-5', 'P1', document.body, 'Fixed bars cover ' + Math.round(share * 100) + '% of the screen');
+    // The longest thing that scrolls: the page, or an app's own scrolling area.
+    const long = Math.max(document.documentElement.scrollHeight, ...[...document.querySelectorAll('body *')].filter(e => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.clientHeight > tall * 0.4).map(e => e.scrollHeight)) / tall;
+    stats.screensLong = Math.round(long * 10) / 10; stats.smallTargets = small; stats.fixedBars = Math.round(share * 100) + '%';
+    if (long * tall > 8440) add('MOB-6', 'P2', document.body, 'The page is ' + stats.screensLong + ' phone screens long, over ten of an ordinary phone: change shapes, do not only stack them');
+    const above = [];
+    for (const el of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) { if (!visible(el)) continue; const n = +el.tagName[1], fs = px(getComputedStyle(el).fontSize); while (above.length && above[above.length - 1].n >= n) above.pop(); const up = above[above.length - 1]; if (up && fs > up.fs + 0.5) add('MOB-7', 'P1', el, 'A lower heading is larger (' + Math.round(fs) + 'px) than the ' + up.el.tagName.toLowerCase() + ' above it (' + Math.round(up.fs) + 'px)'); above.push({ n, fs, el }); }
   }
   // Focus ring: focus the first 40 controls and compare outline and shadow with the resting state.
   const prev = document.activeElement; let noRing = 0;
@@ -165,7 +199,8 @@ async function main() {
   try { browser = await chromium.launch({ headless: true }); } catch (e) { browser = await chromium.launch({ channel: 'chrome', headless: true }); }
   const all = [];
   for (const url of urls) for (const w of widths) {
-    const page = await browser.newPage({ viewport: { width: w, height: 900 }, colorScheme: theme === 'dark' ? 'dark' : 'light' });
+    const phone = w < 600;
+    const page = await browser.newPage({ viewport: { width: w, height: phone ? (w <= 320 ? 568 : 844) : 900 }, hasTouch: phone, isMobile: phone, colorScheme: theme === 'dark' ? 'dark' : 'light' });
     const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     if (storage.length) await page.addInitScript(kv => { try { kv.forEach(([k, v]) => localStorage.setItem(k, v)); } catch (e) { /* no storage on this origin */ } }, storage);
     try { await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 }); } catch (e) { await page.goto(url, { waitUntil: 'load', timeout: 30000 }); }
@@ -183,7 +218,7 @@ async function main() {
   if (args.includes('--json')) console.log(JSON.stringify({ counts: n, pages: all }, null, 2));
   else {
     for (const r of all) {
-      console.log('\n' + r.url + ' at ' + r.width + 'px  (' + r.screenshot + ')  sizes ' + r.stats.fontSizes + ', weights ' + r.stats.fontWeights + ', text colours ' + r.stats.textColours + ', families ' + r.stats.families.join(' / '));
+      console.log('\n' + r.url + ' at ' + r.width + 'px  (' + r.screenshot + ')  sizes ' + r.stats.fontSizes + ', weights ' + r.stats.fontWeights + ', text colours ' + r.stats.textColours + ', families ' + r.stats.families.join(' / ') + (r.stats.screensLong ? ', ' + r.stats.screensLong + ' screens long, fixed bars ' + r.stats.fixedBars : ''));
       const seen = {};
       for (const f of r.findings) { const k = f.id + f.msg.replace(/[\d.]+/g, '#'); seen[k] = (seen[k] || 0) + 1; if (seen[k] <= 3) console.log('  ' + f.sev + ' ' + f.id.padEnd(6) + f.msg + (f.el ? '  ' + f.el : '')); else if (seen[k] === 4) console.log('  ...more like the line above'); }
     }

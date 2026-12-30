@@ -57,6 +57,8 @@ reasons behind each rule are in `.vibe-check/docs/eng/principles.md`.
   switch; if the kit lacks a piece, say so and follow its contract.
 - Interactive primitives (menus, dialogs, tooltips, tabs, fields) follow
   `.vibe-check/docs/ui/contracts.md`.
+- On a phone a layout changes shape, it does not only stack: `.vibe-check/docs/ui/mobile.md` and the
+  `phone-fit` skill. Do the main job by tapping before calling it done.
 - Before calling a screen done: `node scripts/slop-scan.cjs --strict` passes, screenshots at 1440,
   1024 and 390 in each theme look right, and the `ui-review` skill (fresh context) says ship.
   Gates: `.vibe-check/docs/ui/gates.md`. Waivers go in `.slopscan.json` (`allow` + `why`) and
@@ -88,7 +90,7 @@ reasons behind each rule are in `.vibe-check/docs/eng/principles.md`.
 ## Skills
 Workflow: `grill`, `plan-change`, `tdd`, `diagnose`, `diff-review`, `blast-radius`, `cut-complexity`,
 `verify-app`, `ship-check`, `handoff`, `adr`, `retro`. Interface: `ui-direction`, `ui-audit`,
-`deslop`, `ui-review`, `component-contract`, `component-kit`. Re-inspect the whole repo: `vibe-check`.
+`deslop`, `ui-review`, `component-contract`, `component-kit`, `phone-fit`. Re-inspect the whole repo: `vibe-check`.
 
 ## Project facts (fill in)
 - What this is, in one line:

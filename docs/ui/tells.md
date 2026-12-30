@@ -19,7 +19,7 @@ Detection conventions:
 - `dom:` a check over `getComputedStyle` and layout in a real browser.
 - `judge` needs a human or reviewer looking at the rendered screen.
 
-`node tools/slop-scan.js [paths...]` runs the `src~` checks; `tools/render-audit.js` runs the computable `dom:` checks (contrast, target size, tabular numerals, horizontal overflow, focus-visible, fonts loaded).
+`node tools/slop-scan.js [paths...]` runs the `src~` checks; `tools/render-audit.js` runs the computable `dom:` checks (contrast, target size, tabular numerals, horizontal overflow, focus-visible, fonts loaded, and the phone checks under 600px).
 
 ---
 
@@ -643,6 +643,45 @@ Detection conventions:
 *Past 400ms people lose the thread and press again; a fake wait is a lie about the system.*
 **Fix:** show the change at once (optimistic, with rollback); from 400ms with no answer, the pressed control shows it is working in place (`useFeedback` in `templates/ui/feel.tsx`); never an artificial delay.
 **Detect:** `src~ await\s+(sleep|delay|wait)\(\s*\d{3,}|new Promise\(\s*\(?(\w+)\)?\s*=>\s*setTimeout\(\s*\2\s*,\s*\d{3,}` (P2; a retry's back-off is not this tell); `dom:` time from press to first visual change.
+
+## Phones
+
+The desktop page in one column. Reasons and replacements are in [mobile.md](mobile.md). `render-audit.js` runs these at widths under 600, with touch on.
+
+**MOB-1 Fingertip targets.** Icon buttons, text buttons and list links sized for a mouse, under 44x44.
+*Mis-taps, and the wrong thing opened.*
+**Fix:** 44px for anything pressed by itself, through padding or a positioned pseudo-element; links in a sentence are exempt.
+**Detect:** `dom:` box, label or pseudo-element under 44x44 where the pointer is coarse.
+
+**MOB-2 The page that jumps when you type.** Fields with 13 to 15px text.
+*iOS zooms in on focus and leaves the page off centre.*
+**Fix:** 16px on touch.
+**Detect:** `dom:` text field, textarea or select under 16px.
+
+**MOB-3 `[P0]` Zoom taken away, or a keyboard nobody asked for.** `user-scalable=no`, `maximum-scale=1`, no viewport tag; `autofocus` on the first field.
+*People who need larger text cannot get it; the keyboard hides the screen that was just opened.*
+**Fix:** `width=device-width, initial-scale=1` and nothing that limits zoom; no autofocus on touch (P1).
+**Detect:** `dom:` the viewport tag; a text field focused on load.
+
+**MOB-4 `100vh`.** Shells, heroes and sheets sized to a height the phone does not have.
+*The bottom button sits under the browser's own bar.*
+**Fix:** `100dvh` for shells, `svh` or a height that follows the words for heroes.
+**Detect:** `dom:` a matching style rule left with `100vh` and no later `dvh` or `svh`.
+
+**MOB-5 More frame than picture.** Header, tabs, filter bar, action bar and tab bar all staying put.
+*The work is read through a slot.*
+**Fix:** one bar at the top holding title, back and the main action; at most a quarter of the screen fixed in all.
+**Detect:** `dom:` share of rows covered by fixed and sticky bars.
+
+**MOB-6 Stacked, not reshaped.** Every column, filter and card of the desktop page, one under another, for ten screens or more.
+*It passes every overflow check and is still unusable: the answer is three screens below the question.*
+**Fix:** the table of shapes in [mobile.md](mobile.md#what-each-part-becomes).
+**Detect:** `dom:` more than ten screens long (P2); judge where the first real content starts.
+
+**MOB-7 Headings out of order.** The big headings shrink on a phone and the ones under them do not.
+*A sub-heading outranks its own section.*
+**Fix:** scale every heading step together.
+**Detect:** `dom:` a heading larger than the nearest higher-level heading above it.
 
 ## Dark mode
 

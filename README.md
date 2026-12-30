@@ -61,6 +61,7 @@ The agent picks the mode from what it finds and tells you why.
 |---|---|---|---|
 | Looks machine-made: gradients, default palette, tracked caps, emoji icons, invented stats, template layouts | `tools/slop-scan.js` | `ui-audit` | [docs/ui/tells.md](docs/ui/tells.md), [craft.md](docs/ui/craft.md) |
 | Rendered problems: contrast, tap targets, overflow, focus rings, fonts not loading | `tools/render-audit.js` | `ui-audit` | [docs/ui/gates.md](docs/ui/gates.md) |
+| Bad on a phone: stacked instead of reshaped, small targets, zooming fields, too many fixed bars, endless pages | `render-audit.js` at 390 and 320 (MOB-1 to MOB-7) | `phone-fit` | [docs/ui/mobile.md](docs/ui/mobile.md) |
 | Built from home-made parts instead of a standard component kit (shadcn/ui on Base UI, its ports, Web Awesome, native HTML) | `slop-scan.js` (CMP-16 to CMP-22), `inspect.js` (kit survey, CMP-23) | `component-kit` | [docs/ui/kits.md](docs/ui/kits.md), [foundations.md](docs/ui/foundations.md) |
 | Behaviour of menus, dialogs, tooltips, tabs, forms, toasts | `render-audit.js` (focus, targets) | `component-contract` | [docs/ui/contracts.md](docs/ui/contracts.md) |
 | Code quality: swallowed errors, fake abstractions, tests that cannot fail, suppressed checks | `tools/code-scan.js`, your own lint and tests | `diff-review`, `blast-radius` | [docs/eng/principles.md](docs/eng/principles.md), [anti-patterns.md](docs/eng/anti-patterns.md) |
@@ -88,8 +89,8 @@ It never:
 | Path | What |
 |---|---|
 | `AGENTS.md` | The procedure the agent follows when running vibe-check |
-| `skills/` | 19 skills: `vibe-check` (the whole run), interface (`ui-direction`, `ui-audit`, `deslop`, `ui-review`, `component-contract`, `component-kit`) and engineering (`grill`, `plan-change`, `tdd`, `diagnose`, `diff-review`, `blast-radius`, `cut-complexity`, `verify-app`, `ship-check`, `handoff`, `adr`, `retro`) |
-| `docs/ui/` | The foundation decision, component kits per stack, the tells catalogue, craft rules, component behaviour contracts, review gates, process |
+| `skills/` | 20 skills: `vibe-check` (the whole run), interface (`ui-direction`, `ui-audit`, `deslop`, `ui-review`, `component-contract`, `component-kit`, `phone-fit`) and engineering (`grill`, `plan-change`, `tdd`, `diagnose`, `diff-review`, `blast-radius`, `cut-complexity`, `verify-app`, `ship-check`, `handoff`, `adr`, `retro`) |
+| `docs/ui/` | The foundation decision, component kits per stack, the tells catalogue, craft rules, component behaviour contracts, phones, review gates, process |
 | `docs/eng/` | Engineering principles, anti-patterns, guardrails |
 | `tools/` | `inspect.js`, `slop-scan.js`, `code-scan.js`, `render-audit.js` |
 | `templates/` | What gets installed into your repo: `AGENTS.md`, `slopscan.json`, `ci-vibe-check.yml`; and `ui/feel.css` + `ui/feel.tsx`, the depth, texture and feedback layer an app on a component kit copies in (`docs/ui/kits.md`, "Feel") |

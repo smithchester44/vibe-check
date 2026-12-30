@@ -36,6 +36,16 @@ const neu = JSON.parse(inspect(F('neu'), ['--survey'])).kit;
 if (neu.kits.includes('neu') && neu.foundation.option === 'B' && /stay on neu/.test(neu.foundation.text)) console.log('ok   inspect keeps an app on neu'); else { fails++; console.log('FAIL inspect neu: ' + JSON.stringify(neu)); }
 const { auditPage } = require('../tools/render-audit.js');
 if (typeof auditPage === 'function' && /LAY-1/.test(auditPage.toString())) console.log('ok   render-audit loads'); else { fails++; console.log('FAIL render-audit'); }
+// In a real browser: the phone checks fire on a page that breaks them all, and stay quiet on one that does not. Needs Playwright; says so when it is missing.
+const phone = (page, width) => { try { return JSON.parse(execFileSync(process.execPath, [path.join(__dirname, '..', 'tools', 'render-audit.js'), 'file://' + F(page), '--widths', width, '--wait', '50', '--json', '--out', path.join(TMP, 'screens')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })); } catch (e) { if (e.status === 2) return null; return JSON.parse(e.stdout); } };
+const broken = phone('phone/index.html', '390');
+if (!broken) console.log('NOT RUN: the phone checks need Playwright and a browser (npm i -g playwright && npx playwright install chromium)');
+else {
+  expectIds('render-audit finds what is wrong on a phone', { findings: broken.pages[0].findings }, ['MOB-1', 'MOB-2', 'MOB-3', 'MOB-4', 'MOB-5', 'MOB-6', 'MOB-7']);
+  expectIds('render-audit sees sideways scroll on a phone', { findings: phone('phone/wide.html', '390').pages[0].findings }, ['LAY-1']);
+  expectQuiet('render-audit is quiet on a page made for a phone', { findings: phone('clean/phone.html', '390').pages[0].findings.filter(f => /^(MOB|LAY-1$)/.test(f.id)) }, ['P0', 'P1', 'P2']);
+  expectQuiet('the phone checks leave a desktop alone', { findings: phone('phone/index.html', '1440').pages[0].findings.filter(f => /^MOB/.test(f.id)) }, ['P0', 'P1', 'P2']);
+}
 console.log(fails ? '\n' + fails + ' failed' : '\nAll scanner tests passed.');
 fs.rmSync(TMP, { recursive: true, force: true });
 process.exit(fails ? 1 : 0);

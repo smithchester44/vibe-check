@@ -1,6 +1,6 @@
 # Sources and licences
 
-This kit paraphrases, merges and reorganises ideas from the sources below. It does not reproduce their text or vendor their files. Licences were checked on 2026-12-17. If you copy actual files from any of them into your own project, keep their licence text and copyright line alongside.
+This kit paraphrases, merges and reorganises ideas from the sources below. It does not reproduce their text or vendor their files. Licences were checked on 2026-12-17, and on 2026-12-30 for the phone rules. If you copy actual files from any of them into your own project, keep their licence text and copyright line alongside.
 
 ## Attribution required
 
@@ -19,11 +19,13 @@ This kit paraphrases, merges and reorganises ideas from the sources below. It do
 | [meta/astryx](https://github.com/meta/astryx) | MIT (Meta Platforms) | Component behaviour contracts (buttons, overlay dismissal stack, inputs, action groups, navigation, layout primitives and regions), design principles (colour emphasis, control rhythm, elevation, iconography, motion, non-text contrast, shape, spatial hierarchy, states), the contract format with a verification map, path- and diff-based review gating. |
 | [anthropics/skills, `frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | Apache-2.0 | Grounding the look in the subject's world before tokens; the named cliché list (eyebrows, middle-dot meta strings, welded arrows, one accented word, decorative numbering, broadsheet layouts); one orchestrated motion moment. |
 | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 | Detector rule ideas (icon tiles, kicker chips, side stripes, text shadow, dash prefixes, skipped headings), the craft floor (grey on colour, offset shadows, tracking limits, browser surfaces), refuse-by-default list, operate mode for working apps, polish order and drift classification, the audit/critique split. |
-| [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) | MIT | Interaction, animation, layout, content, form, performance and design rules (URL as state, hit targets, optimistic rollback, skeletons, locale formatting, layered shadows, concentric radii, `color-scheme`). |
+| [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) | MIT | Interaction, animation, layout, content, form, performance and design rules (URL as state, hit targets, phone input and touch rules, optimistic rollback, skeletons, locale formatting, layered shadows, concentric radii, `color-scheme`). |
 | [emilkowalski/skills](https://github.com/emilkowalski/skills) | MIT | Whether to animate by frequency of use, duration and easing tables, press scale, never from `scale(0)`, tooltip groups, `@starting-style`, asymmetric timing, slow-motion review; worst-case data and layout-shift checks. |
 | Rauno Freiberg, [Web Interface Guidelines](https://interfaces.rauno.me) (raunofreiberg/interfaces) | **No licence stated: cited only, nothing copied** | Ideas referenced: immediate toggles, no dead zones, no weight change on hover, touch rules, focus rings via box-shadow, prediction cone for nested menus, feedback beside its trigger. |
 | Refactoring UI (Adam Wathan and Steve Schoger), [refactoringui.com](https://www.refactoringui.com) | **Paid book: principles referenced only, in our own words** | Greyscale first, de-emphasise rather than emphasise, labels as a last resort, start with too much space, constrained scales, two-layer shadows, tinted greys, no grey on colour. |
 | Adrian Krebs's design-slop rubric | not stated; cited only | Scoring generated design with Playwright and computed styles. |
+| [batuhankarasakal/skills, `responsive-strategy`](https://github.com/batuhankarasakal/skills) | MIT (© 2026 Batuhan Karasakal) | The phone rules in [ui/mobile.md](ui/mobile.md): break where content stops fitting, components ask their container, what each part becomes, `dvh` and `svh`, safe areas, the keyboard and `visualViewport`, asking for abilities rather than devices, test widths. |
+| [curiositech/some_claude_skills, `mobile-ux-optimizer`](https://github.com/curiositech/some_claude_skills) | MIT (© 2025 Erich Owens) | Cross-check for the phone rules: thumb reach, sheets, bottom tabs. |
 | [funboy322/avoid-ai-design](https://github.com/funboy322/avoid-ai-design) | MIT | A tell catalogue with a scanner (cross-check for the regex approach). |
 
 ## Interface: headless primitives and platform references
