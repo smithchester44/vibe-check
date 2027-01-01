@@ -218,13 +218,16 @@ function main() {
   if (o.writeBaseline) {
     const c = counts(findings), out = {};
     for (const k of Object.keys(c).sort()) { const [f, id] = k.split('\u0000'); (out[f] = out[f] || {})[id] = c[k]; }
+    fs.mkdirSync(path.dirname(o.writeBaseline), { recursive: true });
     fs.writeFileSync(o.writeBaseline, JSON.stringify(out, null, 2) + '\n');
     console.log('Baseline written: ' + findings.length + ' findings in ' + Object.keys(out).length + ' files -> ' + o.writeBaseline);
     return;
   }
   if (o.baseline) {
     const base = JSON.parse(fs.readFileSync(o.baseline, 'utf8')), seen = {};
-    findings = findings.filter(f => { const k = f.file + '\u0000' + f.id; seen[k] = (seen[k] || 0) + 1; return seen[k] > ((base[f.file] || {})[f.id] || 0); });
+    // A project-wide finding is filed under whichever file came first, so it is known when the baseline has it anywhere.
+    const wide = new Set(PROJECT_RULES.map(r => r.id)), known = id => Object.values(base).some(b => b[id]);
+    findings = findings.filter(f => { if (wide.has(f.id)) return !known(f.id); const k = f.file + '\u0000' + f.id; seen[k] = (seen[k] || 0) + 1; return seen[k] > ((base[f.file] || {})[f.id] || 0); });
   }
   const order = { P0: 0, P1: 1, P2: 2 };
   findings.sort((a, b) => order[a.sev] - order[b.sev] || a.file.localeCompare(b.file) || a.line - b.line);

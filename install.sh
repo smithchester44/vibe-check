@@ -18,21 +18,19 @@ usage() {
 }
 
 force=0
-args=""
+mode=""
+target=""
 for a in "$@"; do
   case "$a" in
     --force) force=1 ;;
     -h|--help) usage 0 ;;
-    *) args="$args $a" ;;
+    *) if [ -z "$mode" ]; then mode=$a; elif [ -z "$target" ]; then target=$a; else usage 1; fi ;;
   esac
 done
-# shellcheck disable=SC2086
-set -- $args
 
-mode=${1:-}
 case "$mode" in
   project)
-    dir=${2:-.}
+    dir=${target:-.}
     [ -d "$dir" ] || { echo "No such directory: $dir" >&2; exit 1; }
     dir=$(cd "$dir" && pwd)
     [ "$dir" = "$KIT" ] && { echo "Refusing to install vibe-check into itself." >&2; exit 1; }

@@ -19,12 +19,15 @@ const CODE = /\.(js|mjs|cjs|jsx|ts|tsx|vue|svelte|astro|py|rb|go|java|kt|kts|rs|
 const OTHER = /(\.(ya?ml|toml|json|md|mdx|env(\.\w+)?|ini|cfg|properties|tf)$)|(^|\/)\.env(\.[\w.-]+)?$|(^|\/)Dockerfile$/i;
 const SKIP_DIR = /(^|\/)(node_modules|\.git|dist|build|out|coverage|\.next|\.nuxt|\.svelte-kit|vendor|\.venv|venv|__pycache__|target|\.turbo|\.cache|\.vibe-check|vibe-check|\.claude|\.cursor|\.worktrees|\.codex)(\/|$)/;
 const TEST_FILE = /(^|\/)(tests?|__tests__|spec|e2e|cypress|playwright)(\/|$)|[._-](test|spec)\.[a-z]+$|_test\.(go|py)$|^test_.*\.py$/i;
+const CONFIG_FILE = /\.config\.[cm]?[jt]s$/i;
+// Languages where // and /* are not comments (floor division, file globs): blanking them would hide the rest of the line or file.
+const HASH_LANG = /\.(py|rb|sh|ex|exs)$/i;
 const DOC_FILE = /\.(md|mdx)$/i;
 
 // kind: 'code' (code files, comments blanked), 'raw' (code files incl. comments), 'any' (every scanned file), 'docs' (markdown), 'ci'.
 const RULES = [
   // Secrets and safety
-  { id: 'ENG-S1', sev: 'P0', kind: 'any', re: /\b(AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16})\b|\bsk-(live|proj|ant)?-?[A-Za-z0-9_-]{20,}|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bxox[abprs]-[A-Za-z0-9-]{10,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----|\bAIza[0-9A-Za-z_-]{35}\b|\b(sk|pk|rk)_live_[0-9a-zA-Z]{20,}/g, msg: 'A secret or API key in the tree', fix: 'Rotate it now, move it to the environment or a secret store, purge it from history', skill: 'ship-check' },
+  { id: 'ENG-S1', sev: 'P0', kind: 'any', re: /\b(AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16})\b|\bsk-(live|proj|ant)?-?[A-Za-z0-9_-]{20,}|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bxox[abprs]-[A-Za-z0-9-]{10,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----|\bAIza[0-9A-Za-z_-]{35}\b|\b(sk|pk|rk)_live_[0-9a-zA-Z]{20,}/g, test: m => !m[0].startsWith('sk-') || (/\d/.test(m[0]) && /[A-Z]|[A-Za-z0-9]{16,}/.test(m[0])), /* not a CSS class such as sk-folding-cube */ msg: 'A secret or API key in the tree', fix: 'Rotate it now, move it to the environment or a secret store, purge it from history', skill: 'ship-check' },
   { id: 'ENG-S2', sev: 'P1', kind: 'code', re: /\b(password|passwd|secret|api_?key|token|auth)\s*[:=]\s*['"][^'"\s]{8,}['"]/gi, test: m => !/example|placeholder|changeme|your[_-]|xxx|\*\*\*|<|\$\{|process\.env|os\.environ/i.test(m[0]), msg: 'Credential-looking literal', fix: 'Read it from the environment; never commit values', skill: 'ship-check' },
   // Injection: markup built from strings is the usual vibe-coded security hole (stored XSS through a saved field).
   { id: 'ENG-X1', sev: 'P1', kind: 'code', prod: true, re: /\.(innerHTML|outerHTML)\s*\+?=\s*[^;\n]*(\+\s*[\w$.[\]()]+|\$\{)|\binsertAdjacentHTML\([^;\n]*(\+\s*[\w$.[\]()]+|\$\{)|\bdocument\.write\(/g, test: m => !/\b(esc|escape|escapeHtml|sanitize|DOMPurify|encode)\w*\(/i.test(m[0]), msg: 'HTML built from strings with no escaping in sight', fix: 'Use textContent or DOM nodes; if markup is needed, escape every value (one shared esc helper) or sanitise', skill: 'diff-review' },
@@ -42,7 +45,7 @@ const RULES = [
   { id: 'ENG-44', sev: 'P2', kind: 'code', prod: true, re: /\bconsole\.(log|debug)\(|\bdebugger\s*;|\bdbg!\(|^\s*print\(\s*f?['"](debug|DEBUG|here|>>>|---)/gm, msg: 'Leftover debug output', fix: 'Remove it, or use the project logger at the right level', skill: 'cut-complexity' },
   { id: 'ENG-45', sev: 'P2', kind: 'raw', prod: true, re: /\b(TODO|FIXME|XXX|HACK)\b|not implemented|NotImplementedError|unimplemented!\(|throw new Error\(['"]Not implemented/g, msg: 'Placeholder left in product code', fix: 'Finish it, or remove the stub and open an issue', skill: 'diff-review' },
   { id: 'ENG-46', sev: 'P1', kind: 'raw', re: /@ts-(ignore|nocheck)\b|eslint-disable(-next-line|-line)?\b|#\s*noqa\b|#\s*type:\s*ignore\b|@SuppressWarnings\(|\/\/\s*nolint\b|--no-verify\b/g, msg: 'Check suppressed to get green', fix: 'Fix the cause; a suppression needs a reason on the line', skill: 'diff-review' },
-  { id: 'ENG-47', sev: 'P1', kind: 'code', prod: true, re: /process\.env\.NODE_ENV\s*===?\s*['"]test['"]|process\.env\.(CI|JEST_WORKER_ID|VITEST)\b|os\.environ(\.get)?\(?\[?['"]PYTEST_CURRENT_TEST/g, msg: 'Product code that behaves differently under test', fix: 'Inject the dependency instead', skill: 'tdd' },
+  { id: 'ENG-47', sev: 'P1', kind: 'code', prod: true, config: false, re: /process\.env\.NODE_ENV\s*===?\s*['"]test['"]|process\.env\.(CI|JEST_WORKER_ID|VITEST)\b|os\.environ(\.get)?\(?\[?['"]PYTEST_CURRENT_TEST/g, msg: 'Product code that behaves differently under test', fix: 'Inject the dependency instead', skill: 'tdd' },
   { id: 'ENG-38', sev: 'P2', kind: 'raw', re: /(\/\/|#)\s*(added (for|to)|updated (to|for)|new:|fixed (a )?bug|changed (to|from)|now (uses|we)|was:)\b/gi, msg: 'Change-log comment in code', fix: 'Put history in the commit message; comments say why, not what changed', skill: 'cut-complexity' },
   { id: 'ENG-39', sev: 'P2', kind: 'raw', re: /(^[ \t]*(\/\/|#)[ \t]*(const|let|var|if|for|return|await|import|def|class|function|print|console)\b[^\n]*\n){3,}/gm, msg: 'Commented-out code', fix: 'Delete it; git keeps history', skill: 'cut-complexity' },
   { id: 'ENG-42', sev: 'P2', kind: 'docs', re: /\b(robust|seamless(ly)?|leverag(e|es|ing)|comprehensive|delve|crucial|cutting-edge|game-?changing|empower(s|ing)?|effortless(ly)?|elevate)\b/gi, msg: 'Machine prose in docs', fix: 'Plain, specific words', skill: 'diff-review' },
@@ -106,12 +109,13 @@ function scan(files, cfg, root) {
     if (isCode) { facts.code++; const ext = (base.match(/\.(\w+)$/) || [])[1]; facts.langs[ext] = (facts.langs[ext] || 0) + 1; }
     if (isCode && isTest) facts.tests++;
     if (isCi) facts.ci++;
-    const code = isCode ? stripComments(raw) : raw, lines = raw.split('\n');
+    const code = isCode && !HASH_LANG.test(base) ? stripComments(raw) : raw, lines = raw.split('\n');
     for (const r of RULES) {
       if (off.has(r.id) || (allowRe[r.id] || []).some(re => re.test(rel))) continue;
       if (r.kind === 'code' && !isCode) continue; if (r.kind === 'raw' && !isCode) continue;
       if (r.kind === 'docs' && !isDoc) continue; if (r.kind === 'ci' && !isCi) continue;
       if (r.tests && !isTest) continue; if (r.prod && isTest) continue;
+      if (r.config === false && CONFIG_FILE.test(base)) continue; // playwright.config.ts and the like read CI by design
       if (r.prod && /(^|\/)(scripts?|bin|tools|cli|tasks)\//.test(rel) && /^ENG-4[45]$/.test(r.id)) continue; // tooling may print and keep notes
       if (r.kind === 'any' && /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$/.test(rel)) continue;
       const text = r.kind === 'code' ? code : raw;
@@ -129,7 +133,7 @@ function scan(files, cfg, root) {
   const has = n => fs.existsSync(path.join(root, n));
   const tracked = files.map(f => path.relative(root, f).split(path.sep).join('/'));
   const envFiles = tracked.filter(f => /(^|\/)\.env(\.(?!example|sample|template)[\w.-]+)?$/.test(f));
-  envFiles.forEach(f => findings.push({ id: 'ENG-S3', sev: 'P0', file: f, line: 0, match: '', msg: 'An .env file is committed', fix: 'Remove it from git, add it to .gitignore, rotate what it held, commit an .env.example instead', skill: 'ship-check' }));
+  envFiles.forEach(f => findings.push({ id: 'ENG-S3', sev: 'P0', file: f, line: 0, match: '', msg: 'An .env file is committed, or would be: .gitignore does not cover it', fix: 'Remove it from git, add it to .gitignore, rotate what it held, commit an .env.example instead', skill: 'ship-check' }));
   let pkg = null; try { pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')); } catch (e) { /* not a node project */ }
   const scripts = (pkg && pkg.scripts) || {};
   if (facts.code >= 5 && !facts.tests && !Object.keys(scripts).some(k => /^test/.test(k) && !/no test specified/.test(scripts[k]))) findings.push({ id: 'ENG-T0', sev: 'P1', file: '.', line: 0, match: '', msg: 'No tests', fix: 'Add a test runner and a first test for the most important behaviour', skill: 'tdd' });
@@ -165,6 +169,7 @@ function main() {
   if (o.writeBaseline) {
     const c = counts(res.findings), out = {};
     for (const k of Object.keys(c).sort()) { const [f, id] = k.split('\u0000'); (out[f] = out[f] || {})[id] = c[k]; }
+    fs.mkdirSync(path.dirname(o.writeBaseline), { recursive: true });
     fs.writeFileSync(o.writeBaseline, JSON.stringify(out, null, 2) + '\n');
     console.log('Baseline written: ' + res.findings.length + ' findings -> ' + o.writeBaseline); return;
   }

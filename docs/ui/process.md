@@ -2,7 +2,7 @@
 
 How to take an interface from "generated" to "designed": read, audit, decide a direction, fix in fixed passes, verify in a browser, review in fresh context, and encode what you decided so it holds.
 
-Tool paths are relative to the vibe-check kit; in a repo where vibe-check installed its rules, the scans are vendored as `scripts/slop-scan.js` and `scripts/code-scan.js`. The skills that run each stage: `ui-audit` (pre-flight and audit), `ui-direction` (direction and contract), `deslop` (fix passes), `ui-review` (fresh-context gate), `component-contract` (one interactive primitive).
+Tool paths are relative to the vibe-check kit; in a repo where vibe-check installed its rules, the scans are vendored as `scripts/slop-scan.cjs` and `scripts/code-scan.cjs`. The skills that run each stage: `ui-audit` (pre-flight and audit), `ui-direction` (direction and contract), `deslop` (fix passes), `ui-review` (fresh-context gate), `component-contract` (one interactive primitive).
 
 ## 1. Pre-flight: read before you judge
 

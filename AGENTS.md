@@ -1,10 +1,11 @@
 # vibe-check: instructions for the agent
 
-You are running vibe-check on a target repo: an inspection of a vibe-coded app against this kit's
-rules, followed by fixes using this kit's skills, then installing the rules so the app stays fixed.
-For a finished app it is a renovation; for a new one it is building regulations.
+**Only when asked to run vibe-check.** Opened this repo to change the kit itself? Do not start the
+procedure below: follow `templates/AGENTS.md`, and check your work with `node tests/run.js`.
 
-(Editing vibe-check itself rather than running it? Follow `templates/AGENTS.md` instead.)
+Running vibe-check on a target repo is an inspection of a vibe-coded app against this kit's rules,
+followed by fixes using this kit's skills, then installing the rules so the app stays fixed.
+For a finished app it is a renovation; for a new one it is building regulations.
 
 ## Ground rules
 - Work on a branch in the target. Commit there; **never push, never deploy, never merge.**
@@ -117,13 +118,13 @@ after counts and before/after screenshots. Get a fresh-context `ui-review` for e
   keep theirs, never overwrite. Add `CLAUDE.md` containing `@AGENTS.md` if absent. Fill in
   Project facts from the survey.
 - Copy `$KIT/docs` to `TARGET/.vibe-check/docs` (the rules the agreement points at).
-- Vendor `$KIT/tools/slop-scan.js` and `code-scan.js` to `TARGET/scripts/`.
+- Vendor `$KIT/tools/slop-scan.js` and `code-scan.js` to `TARGET/scripts/slop-scan.cjs` and `code-scan.cjs`.
 - `$KIT/templates/slopscan.json` to `TARGET/.slopscan.json` (and the same shape as
   `.codescan.json` if needed): accepted brand choices and remaining waivers as narrow `allow`
   entries, each with its reason under `why`. If findings remain that the user chose not to fix,
   record them with `--write-baseline vibe-check/slop-baseline.json` (and
   `vibe-check/code-baseline.json`) so only new ones fail.
-- Vendor them with the `.cjs` extension (they are CommonJS; a project with `"type": "module"` would load `.js` as ESM and fail).
+- The `.cjs` extension matters (they are CommonJS; a project with `"type": "module"` would load `.js` as ESM and fail).
 - Add `node scripts/slop-scan.cjs --strict` and `node scripts/code-scan.cjs --strict` (with
   `--baseline` when one exists) to the project's check command, and
   `$KIT/templates/ci-vibe-check.yml` to `.github/workflows/vibe-check.yml` if it uses GitHub.

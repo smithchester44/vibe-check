@@ -35,7 +35,7 @@ export function useFeedback(opts: { quiet?: boolean; confirm?: boolean } = {}) {
   const [state, setState] = useState<FeelState>('idle');
   const live = useRef(true);
   const timers = useRef<number[]>([]);
-  useEffect(() => () => { live.current = false; timers.current.forEach(t => window.clearTimeout(t)); }, []);
+  useEffect(() => { live.current = true; return () => { live.current = false; timers.current.forEach(t => window.clearTimeout(t)); }; }, []); // set on mount: StrictMode mounts twice
   const later = (fn: () => void, ms: number) => { timers.current.push(window.setTimeout(() => { if (live.current) fn(); }, ms)); };
   const done = (byKeyboard: boolean) => {
     if (byKeyboard || opts.quiet) { setState('idle'); return; }

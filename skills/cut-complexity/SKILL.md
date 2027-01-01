@@ -3,7 +3,7 @@ name: cut-complexity
 description: 'Cut unrequested structure, dead weight, hand-rolled standard library and narrating comments from a diff or module without changing behaviour; or audit CI, hooks and instruction files for rules that cost more than they prevent. Use for "simplify", "deslop the code", "clean this up", "this feels padded", "too much abstraction", "remove the comments".'
 ---
 
-# simplify
+# cut-complexity
 
 For interface tells use `deslop`; this skill is for code. **Kit files.** `$KIT` is the vibe-check folder: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, `.vibe-check/` in a project install, `~/.vibe-check/` in a user install, or the cloned repo. Rules live in `$KIT/docs`. Principles P5 to P8 and anti-patterns 1 to 15 and 38 to 46 in `$KIT/docs/eng/`.
 

@@ -46,6 +46,41 @@ else {
   expectQuiet('render-audit is quiet on a page made for a phone', { findings: phone('clean/phone.html', '390').pages[0].findings.filter(f => /^(MOB|LAY-1$)/.test(f.id)) }, ['P0', 'P1', 'P2']);
   expectQuiet('the phone checks leave a desktop alone', { findings: phone('phone/index.html', '1440').pages[0].findings.filter(f => /^MOB/.test(f.id)) }, ['P0', 'P1', 'P2']);
 }
+// Installing into a real project: a folder with a space in its name, and "type": "module" (every Vite app).
+const check = (label, ok, got) => { if (ok) console.log('ok   ' + label); else { fails++; console.log('FAIL ' + label + (got === undefined ? '' : ': ' + got)); } };
+const exec = (cmd, args, cwd) => { const r = require('child_process').spawnSync(cmd, args, { cwd, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
+const tool = n => path.join(__dirname, '..', 'tools', n);
+const repo = (name, files) => { const d = path.join(TMP, name); for (const [f, t] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); } exec('git', ['init', '-q'], d); return d; };
+const commit = d => { exec('git', ['add', '-A'], d); exec('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'one'], d); };
+const pages = Object.fromEntries(Array.from({ length: 20 }, (_, i) => ['src/Page' + i + '.tsx', 'export const Page' + i + ' = () => <p>Row</p>;\n']));
+const app = repo('My App', Object.assign({ 'package.json': '{"type":"module","dependencies":{"react":"19"}}', 'src/Café.tsx': 'export const Cafe = 1;\n' }, pages));
+const inst = exec('sh', [path.join(__dirname, '..', 'install.sh'), 'project', app], TMP);
+check('install.sh takes a path with a space', inst.code === 0 && fs.existsSync(path.join(app, '.vibe-check', 'AGENTS.md')), inst.out.trim());
+commit(app);
+const own = exec(process.execPath, [path.join('.vibe-check', 'tools', 'inspect.js'), '.', '--survey'], app);
+check('the installed tools run in a "type": "module" project', own.code === 0, own.out.split('\n').find(l => /Error/.test(l)));
+const sv = JSON.parse(exec(process.execPath, [tool('inspect.js'), app, '--survey'], TMP).out);
+check('the survey leaves out the kit and reads accented file names', sv.codeFiles === 21, sv.codeFiles + ' code files, expected 21');
+check('a finished app with one commit is a renovation', sv.mode === 'RENOVATION', sv.mode);
+const scaffold = repo('scaffold', { 'package.json': '{}', 'src/App.tsx': 'export const App = () => <p>Hi</p>;\n' }); commit(scaffold);
+check('a one-commit scaffold is not', JSON.parse(exec(process.execPath, [tool('inspect.js'), scaffold, '--survey'], TMP).out).mode === 'REGULATIONS');
+const gone = path.join(TMP, 'not-there');
+check('inspect refuses a target that does not exist', exec(process.execPath, [tool('inspect.js'), gone], TMP).code === 2 && !fs.existsSync(gone));
+const { route } = require('../tools/inspect.js');
+check('phone findings go to phone-fit', route('MOB-1').skill === 'phone-fit', route('MOB-1').skill);
+// code-scan: what it must not flag, and what it must still see.
+const misc = repo('misc', {
+  'playwright.config.ts': 'export default { retries: process.env.CI ? 2 : 0 };\n', 'src/mode.ts': 'export const ci = process.env.CI;\n',
+  'src/Spinner.vue': '<template><i class="sk-folding-cube-loading-spinner" /></template>\n', 'src/key.ts': 'const k = "sk-' + 'proj-a8Kd03jfLq92LmZx71PwQe55";\n',
+  'half.py': 'half = total // 2; eval(data)\n', 'copy.sh': 'cp src/* out\npassword="hunter2hunter2"\n' });
+const found = JSON.parse(exec(process.execPath, [tool('code-scan.js'), '.', '--json'], misc).out).findings.map(f => f.id + ' ' + f.file);
+for (const [f, want] of [['ENG-47 playwright.config.ts', false], ['ENG-47 src/mode.ts', true], ['ENG-S1 src/Spinner.vue', false], ['ENG-S1 src/key.ts', true], ['ENG-X2 half.py', true], ['ENG-S2 copy.sh', true]]) check('code-scan ' + (want ? 'finds ' : 'leaves alone ') + f, found.includes(f) === want);
+// Baselines: the folder is made, and a project-wide finding stays known when a new file comes before the old one.
+const base = repo('base', { 'z.css': 'a{transition: opacity .1s}\n' });
+check('--write-baseline makes its folder', exec(process.execPath, [tool('slop-scan.js'), '--write-baseline', 'vibe-check/slop.json'], base).code === 0);
+fs.writeFileSync(path.join(base, 'a.css'), 'b{transition: opacity .1s}\n');
+const after = exec(process.execPath, [tool('slop-scan.js'), '--json', '--baseline', 'vibe-check/slop.json'], base);
+check('a project-wide finding stays in the baseline', after.code === 0 && JSON.parse(after.out).findings.length === 0, after.out.slice(0, 200));
 console.log(fails ? '\n' + fails + ' failed' : '\nAll scanner tests passed.');
 fs.rmSync(TMP, { recursive: true, force: true });
 process.exit(fails ? 1 : 0);

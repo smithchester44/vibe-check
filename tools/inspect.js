@@ -8,7 +8,7 @@
  *   node tools/inspect.js [target=.] --survey      print the survey (stack, kit, recommended kit) as JSON and write nothing:
  *                                                   what the agent needs for the foundation decision (docs/ui/foundations.md)
  *
- * Exit code 0 always (it is an inspection, not a gate); the gates are slop-scan and code-scan with --strict.
+ * Exit code 0 whatever it finds (it is an inspection, not a gate), 2 when the target does not exist; the gates are slop-scan and code-scan with --strict.
  */
 'use strict';
 const fs = require('fs');
@@ -24,6 +24,7 @@ const ROUTE = [
   [/^CMP-(1[6-9]|2[0-3])$/, 'component-kit', 'docs/ui/kits.md', 'as the foundation decision says'],
   [/^(COL|TYP)-/, 'deslop', 'docs/ui/tells.md', 'ui-direction first when colour or type needs a new direction'],
   [/^(LAY|CMP|ICN|MOT|VIZ|DRK)-/, 'deslop', 'docs/ui/tells.md', ''],
+  [/^MOB-/, 'phone-fit', 'docs/ui/mobile.md', ''],
   [/^CPY-/, 'deslop', 'docs/ui/tells.md', 'copy pass'],
   [/^STA-/, 'component-contract', 'docs/ui/contracts.md', ''],
   [/^ENG-S/, 'ship-check', 'docs/eng/guardrails.md', 'rotate first, then remove'],
@@ -34,10 +35,10 @@ const ROUTE = [
 ];
 const route = id => { const r = ROUTE.find(x => x[0].test(id)) || [null, 'diff-review', 'docs/', '']; return { skill: r[1], doc: r[2], note: r[3] }; };
 
-// Component kits by package (a name ending in / is a scope prefix). docs/ui/kits.md says which to choose.
-// Agent workspaces: copies of the repo some coding agents keep inside it (worktrees), never scanned.
-const AGENT_DIRS = /(^|\/)(\.claude|\.cursor|\.worktrees|\.codex)\//;
+// Not the app: agent workspaces (copies of the repo some coding agents keep inside it), the installed kit and its report folder.
+const NOT_APP = /(^|\/)(\.claude|\.cursor|\.worktrees|\.codex|\.vibe-check|vibe-check)\//;
 
+// Component kits by package (a name ending in / is a scope prefix). docs/ui/kits.md says which to choose.
 const KITS = [
   ['@base-ui/react', 'Base UI'], ['@base-ui-components/react', 'Base UI (pre-1.0 package name)'], ['radix-ui', 'Radix'], ['@radix-ui/', 'Radix'],
   ['react-aria-components', 'React Aria'], ['@ark-ui/', 'Ark UI'], ['reka-ui', 'Reka UI'], ['radix-vue', 'Radix Vue (now Reka UI)'], ['bits-ui', 'Bits UI'],
@@ -94,8 +95,8 @@ function sh(cmd, args, cwd) { try { return execFileSync(cmd, args, { cwd, encodi
 /** What the target is: languages, frameworks, commands, tests, CI, UI, size and history; and the mode that fits. */
 function survey(root) {
   const s = { root, git: !!sh('git', ['rev-parse', '--is-inside-work-tree'], root), branch: sh('git', ['branch', '--show-current'], root), commits: +(sh('git', ['rev-list', '--count', 'HEAD'], root) || 0), dirty: !!sh('git', ['status', '--porcelain'], root) };
-  // Agent workspaces (.claude/worktrees and the like) are copies of the repo, never part of it.
-  const files = (sh('git', ['ls-files', '-co', '--exclude-standard'], root) || '').split('\n').filter(f => f && !AGENT_DIRS.test(f));
+  // -z: without it git quotes and escapes names that are not plain ASCII.
+  const files = sh('git', ['ls-files', '-co', '--exclude-standard', '-z'], root).split('\0').filter(f => f && !NOT_APP.test(f));
   s.files = files.length;
   const ext = {}; files.forEach(f => { const m = f.match(/\.(\w+)$/); if (m) ext[m[1].toLowerCase()] = (ext[m[1].toLowerCase()] || 0) + 1; });
   s.extensions = Object.fromEntries(Object.entries(ext).sort((a, b) => b[1] - a[1]).slice(0, 12));
@@ -122,7 +123,8 @@ function survey(root) {
   s.vibeCheckInstalled = has('.slopscan.json') || has('scripts/slop-scan.js') || has('scripts/slop-scan.cjs');
   const code = Object.entries(ext).filter(([e]) => /^(js|jsx|ts|tsx|vue|svelte|astro|py|rb|go|rs|java|kt|php|cs|swift|html|css)$/.test(e)).reduce((n, [, c]) => n + c, 0);
   s.codeFiles = code;
-  s.mode = code === 0 || s.commits < 2 ? 'REGULATIONS' : 'RENOVATION'; // a finished app of any size is a renovation; only a near-empty one is regulations
+  // One commit says little by itself: an exported or freshly uploaded app has one too. Under 15 code files it is a scaffold.
+  s.mode = code === 0 || (s.commits < 2 && code < 15) ? 'REGULATIONS' : 'RENOVATION';
   s.modeWhy = s.mode === 'REGULATIONS' ? 'Early project (' + code + ' code files, ' + s.commits + ' commits): set the rules and gates before features are built.' : 'Built app (' + code + ' code files, ' + s.commits + ' commits): inspect, fix in passes, then install the gates so it stays fixed.';
   return s;
 }
@@ -130,7 +132,7 @@ function survey(root) {
 /** Every file the scanners read, skipping dependencies, build output and the report folder. */
 function uiFiles(target) {
   const files = [];
-  (function walk(d) { for (const n of fs.readdirSync(d)) { if (/^(node_modules|\.git|dist|build|out|coverage|vendor|\.next|\.nuxt|\.svelte-kit|vibe-check|\.claude|\.cursor|\.worktrees)$/.test(n)) continue; const f = path.join(d, n); let st; try { st = fs.statSync(f); } catch (e) { continue; } if (st.isDirectory()) walk(f); else if (/\.(html?|css|scss|less|js|mjs|cjs|jsx|ts|tsx|vue|svelte|astro)$/i.test(n) && !/\.min\.(js|css)$/.test(n)) files.push(f); } })(target);
+  (function walk(d) { for (const n of fs.readdirSync(d)) { if (/^(node_modules|\.git|dist|build|out|coverage|vendor|\.next|\.nuxt|\.svelte-kit|vibe-check|\.vibe-check|\.claude|\.cursor|\.worktrees|\.codex)$/.test(n)) continue; const f = path.join(d, n); let st; try { st = fs.statSync(f); } catch (e) { continue; } if (st.isDirectory()) walk(f); else if (/\.(html?|css|scss|less|js|mjs|cjs|jsx|ts|tsx|vue|svelte|astro)$/i.test(n) && !/\.min\.(js|css)$/.test(n)) files.push(f); } })(target);
   return files;
 }
 
@@ -146,6 +148,7 @@ function main() {
   const target = path.resolve(args.find((a, i) => !a.startsWith('--') && !(i > 0 && /^--(url|out)$/.test(args[i - 1]))) || '.');
   const outDir = path.resolve(target, opt('--out')[0] || 'vibe-check');
   const urls = opt('--url');
+  if (!fs.existsSync(target)) { console.error('Not found: ' + target); process.exit(2); }
   const s = survey(target);
   if (args.includes('--survey')) {
     s.ui = s.ui || uiFiles(target).some(f => /\.(html?|jsx|tsx|vue|svelte|astro)$/i.test(f));

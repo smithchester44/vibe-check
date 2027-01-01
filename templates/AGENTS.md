@@ -4,6 +4,17 @@ Rules for any agent (or person) changing this repo, installed by vibe-check. Fil
 facts" at the bottom and delete what does not apply. Rule docs live in `.vibe-check/docs/`; the
 reasons behind each rule are in `.vibe-check/docs/eng/principles.md`.
 
+## Quick or full
+Default to quick. This section overrides any rule below about checks, scans, screenshots or reviews. The Safety section always applies.
+- **Quick:** make the change, run the one most relevant check, and stop. No scans, screenshots, `ui-review` or full test run. Say what was not checked.
+- **Full:** follow every rule below. Use it when the person says "full" or "ship", during a vibe-check, or when the change touches
+  login, payments, stored data or anything sent to customers.
+
+## How to work
+- Read, edit and create files with the agent's own file tools, not with `cat`, `sed`, `echo` or scripts.
+- Use the shell to run things: tests, installs, git, the app, and searches when there is no search tool.
+- Before each group of steps, say in one plain sentence what you are doing and why. Finish with a short plain summary of what changed.
+
 ## Before writing code
 - Restate the goal in one or two sentences and list your assumptions. If the request has two
   readings, name both and ask. Look facts up yourself; ask only for decisions.
@@ -59,7 +70,7 @@ reasons behind each rule are in `.vibe-check/docs/eng/principles.md`.
   `.vibe-check/docs/ui/contracts.md`.
 - On a phone a layout changes shape, it does not only stack: `.vibe-check/docs/ui/mobile.md` and the
   `phone-fit` skill. Do the main job by tapping before calling it done.
-- Before calling a screen done: `node scripts/slop-scan.cjs --strict` passes, screenshots at 1440,
+- Before calling a screen done: `node scripts/slop-scan.cjs --strict` passes (skip it when that file is not there: running vibe-check adds it), screenshots at 1440,
   1024 and 390 in each theme look right, and the `ui-review` skill (fresh context) says ship.
   Gates: `.vibe-check/docs/ui/gates.md`. Waivers go in `.slopscan.json` (`allow` + `why`) and
   `DESIGN.md`, each with a reason; never a waiver of a floor gate.

@@ -3,7 +3,7 @@ name: ship-check
 description: 'Get a finished branch ready to land: full checks read by their summary, a plan-completion audit, diff-review and cut-complexity, fresh verification, small ordered commits, changelog, and a PR with evidence; never merges. Use for "ship", "open the PR", "land this", "get this merge-ready".'
 ---
 
-# ship
+# ship-check
 
 **Kit files.** `$KIT` is the vibe-check folder: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, `.vibe-check/` in a project install, `~/.vibe-check/` in a user install, or the cloned repo. Rules live in `$KIT/docs`. Principles P15 and P16 in `$KIT/docs/eng/principles.md`; `$KIT/docs/eng/guardrails.md`.
 

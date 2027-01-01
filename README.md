@@ -67,7 +67,7 @@ The agent picks the mode from what it finds and tells you why.
 | Code quality: swallowed errors, fake abstractions, tests that cannot fail, suppressed checks | `tools/code-scan.js`, your own lint and tests | `diff-review`, `blast-radius` | [docs/eng/principles.md](docs/eng/principles.md), [anti-patterns.md](docs/eng/anti-patterns.md) |
 | Safety: destructive commands, secrets, weakened gates | `code-scan.js`, optional hook | `diff-review` | [docs/eng/guardrails.md](docs/eng/guardrails.md) |
 
-`tools/inspect.js` runs the automated checks plus your project's own commands and writes `vibe-check/report.md` and `report.json` in your repo, each finding tied to a rule and the skill that fixes it.
+`tools/inspect.js` runs the automated checks, lists your project's own commands for the agent to run, and writes `vibe-check/report.md` and `report.json` in your repo, each finding tied to a rule and the skill that fixes it.
 
 ## What it changes, and what it never does
 
@@ -99,7 +99,7 @@ It never:
 
 ## Working on the kit
 
-`node tests/run.js` runs the scanners against the fixtures in `tests/fixtures` (every rule a fixture breaks must fire, the clean fixtures must stay quiet); CI runs it on every push. A new rule needs a line in a fixture that breaks it. Rules live in `docs/`, tools in `tools/`, skills in `skills/`; `templates/AGENTS.md` is the working agreement for this repo too.
+`node tests/run.js` runs the scanners against the fixtures in `tests/fixtures` (every rule a fixture breaks must fire, the clean fixtures must stay quiet); CI runs it on every push. A new rule needs a line in a fixture that breaks it. Raise `version` in `.claude-plugin/plugin.json` with each release: plugin installs keep the old copy until it changes. Rules live in `docs/`, tools in `tools/`, skills in `skills/`; `templates/AGENTS.md` is the working agreement for this repo too.
 
 ## Credits
 

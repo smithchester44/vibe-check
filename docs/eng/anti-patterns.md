@@ -66,3 +66,23 @@ Fifty patterns with detection hints. Most can be grepped; the rest show up in a 
 48. **Environment sniffing.** Detect: product code branching on `NODE_ENV === 'test'`, `CI`, `PYTEST_CURRENT_TEST`.
 49. **Unverified completion claim.** Detect: "all tests pass" with no runner output; "verified" where only a build or mock ran; a 0-test run reported as green; numbers with no run count or method.
 50. **Unvetted dependency.** Detect: a new package with few maintainers, no recent releases, an install script, or a name one character off a popular one; a version range where the lockfile is not committed.
+
+## Rule ids in a report
+
+`code-scan.js` ids are not the numbers above. Look one up here.
+
+| Rule | Pattern or reason |
+|---|---|
+| ENG-16, ENG-17, ENG-24, ENG-25 | 16, 17, 24, 25 |
+| ENG-30 | 31, skipped or focused test |
+| ENG-33 | 27 and 34, a test that cannot fail |
+| ENG-38 | 39, change-log comment |
+| ENG-39 | 40, commented-out code |
+| ENG-42 | 43, machine vocabulary in docs |
+| ENG-44 | 45, leftover debug output |
+| ENG-45 | 46, placeholder shipped as done |
+| ENG-46, ENG-46b | 47, a check suppressed, or a CI step allowed to fail |
+| ENG-47 | 48, environment sniffing |
+| ENG-S1, ENG-S2, ENG-S3 | A key, a credential or an `.env` file in the repo |
+| ENG-X1, ENG-X2, ENG-X3 | HTML, code or event handlers built from strings |
+| ENG-T0, ENG-C0, ENG-C1, ENG-D0, ENG-D1 | No tests, no check command, no CI, no README, no working agreement |

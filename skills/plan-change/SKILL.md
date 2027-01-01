@@ -3,7 +3,7 @@ name: plan-change
 description: 'Turn an agreed design into a plan of small vertical slices, each independently verifiable, and review the plan before any code. Use for "plan this", "break this down", "make tickets", "write a spec", "review my plan".'
 ---
 
-# plan
+# plan-change
 
 **Kit files.** `$KIT` is the vibe-check folder: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, `.vibe-check/` in a project install, `~/.vibe-check/` in a user install, or the cloned repo. Rules live in `$KIT/docs`. Principles P3, P5, P7, P8, P17 in `$KIT/docs/eng/principles.md`.
 

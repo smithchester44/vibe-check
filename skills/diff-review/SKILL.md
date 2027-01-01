@@ -3,7 +3,7 @@ name: diff-review
 description: 'Review a diff, branch, PR or whole repo for real defects, scope drift and gate tampering, with every finding cited by file and line. Use for "review", "check my changes", "code review", "pre-landing review", "is this safe to merge", "audit this codebase", or the code inspection of a vibe-check.'
 ---
 
-# review
+# diff-review
 
 **Kit files.** `$KIT` is the vibe-check folder: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, `.vibe-check/` in a project install, `~/.vibe-check/` in a user install, or the cloned repo. Rules live in `$KIT/docs`. Read `$KIT/docs/eng/principles.md` and `$KIT/docs/eng/anti-patterns.md`.
 
